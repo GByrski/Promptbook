@@ -7,7 +7,7 @@
 <meta name="description" content="Wybierz, co piszesz — dostaniesz framework i gotowy prompt do AI. Promptbook na bazie kursu Umiejętności Jutra AI 3.0.">
 <meta name="theme-color" content="#1B1F2A">
 
-<!-- favicon — zamień ścieżki na absolutne po wdrożeniu na domenę, jeśli przenosisz pliki -->
+<!-- favicon -->
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
@@ -19,6 +19,7 @@
 <meta property="og:image" content="og-image.png">
 <meta property="og:url" content="https://gbyrski.github.io/Promptbook/">
 <meta property="og:locale" content="pl_PL">
+<meta property="og:locale:alternate" content="en_US">
 
 <!-- Twitter / X Card -->
 <meta name="twitter:card" content="summary_large_image">
@@ -30,17 +31,16 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Work+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-  /* ============== CONFIG — zmień przed publikacją ============== */
   :root{
-    --ink:        #1B1F2A;   /* tło, ciemny atramentowy granat */
-    --ink-2:      #242A38;   /* tło kart / paneli na ciemnym */
-    --paper:      #F4EFE3;   /* karty katalogowe — ciepły kremowy papier */
-    --paper-dim:  #E9E1CF;   /* drugorzędne powierzchnie na papierze */
-    --ink-soft:   #5B5347;   /* tekst na papierze, ciepły szaro-brąz */
+    --ink:        #1B1F2A;
+    --ink-2:      #242A38;
+    --paper:      #F4EFE3;
+    --paper-dim:  #E9E1CF;
+    --ink-soft:   #5B5347;
     --ink-soft-2: #8B8270;
-    --amber:      #C9882E;   /* główny akcent — mosiądz */
+    --amber:      #C9882E;
     --amber-deep: #9C661E;
-    --teal:       #3E6B66;   /* drugi akcent — mode "Sprzedaż" */
+    --teal:       #3E6B66;
     --cream:      #F4EFE3;
     --rule:       rgba(244,239,227,0.14);
     --shadow:     rgba(0,0,0,0.35);
@@ -57,15 +57,10 @@
   }
   .mono{font-family:'IBM Plex Mono', ui-monospace, Menlo, Consolas, monospace;}
   .display{font-family:'Fraunces', Georgia, serif;}
-
   a, button{font-family:inherit;}
   button{cursor:pointer;}
 
-  .wrap{
-    max-width:1080px;
-    margin:0 auto;
-    padding: 28px 24px 60px;
-  }
+  .wrap{ max-width:1080px; margin:0 auto; padding: 28px 24px 60px; }
 
   /* ---------- topbar ---------- */
   .topbar{
@@ -77,6 +72,12 @@
     padding-bottom: 28px;
     border-bottom: 1px solid var(--rule);
     margin-bottom: 40px;
+  }
+  .topbar-right{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    flex-wrap:wrap;
   }
   .eyebrow{
     font-family:'IBM Plex Mono', monospace;
@@ -90,7 +91,7 @@
   }
   .eyebrow .dim{ color: var(--ink-soft-2); }
 
-  /* ---------- mode toggle (Content / Sprzedaż) ---------- */
+  /* ---------- mode toggle ---------- */
   .mode-toggle{
     display:inline-flex;
     gap:0;
@@ -124,9 +125,45 @@
     border-color: rgba(62,107,102,0.55);
   }
 
+  /* ---------- language dropdown ---------- */
+  .lang-wrap{ position:relative; display:inline-block; }
+  .lang-select{
+    appearance:none;
+    -webkit-appearance:none;
+    -moz-appearance:none;
+    background:rgba(0,0,0,0.18);
+    color: var(--ink-soft-2);
+    font-family:'IBM Plex Mono', monospace;
+    font-size:0.68rem;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    border:1px solid var(--rule);
+    border-radius:999px;
+    padding:7px 28px 7px 14px;
+    cursor:pointer;
+    transition:background .15s ease, color .15s ease, border-color .15s ease;
+  }
+  .lang-select:hover{ color: var(--amber); border-color: rgba(201,136,46,0.45); }
+  .lang-select:focus-visible{ outline:2px solid var(--amber); outline-offset:2px; color: var(--amber); }
+  .lang-wrap::after{
+    content:"▾";
+    position:absolute;
+    right:11px; top:50%;
+    transform:translateY(-50%);
+    pointer-events:none;
+    font-size:0.7rem;
+    color: var(--ink-soft-2);
+  }
+  .lang-select option{
+    background:var(--ink-2);
+    color: var(--cream);
+    font-family:'Work Sans', sans-serif;
+    text-transform:none;
+    letter-spacing:0;
+  }
+
   /* ---------- screens ---------- */
   .screen[hidden]{display:none;}
-
   .headline{
     font-family:'Fraunces', Georgia, serif;
     font-weight:600;
@@ -149,7 +186,6 @@
     grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
     gap: 16px;
   }
-
   .card{
     position:relative;
     background: var(--paper);
@@ -176,13 +212,8 @@
       3px 6px 0 rgba(0,0,0,0.2),
       8px 14px 20px rgba(0,0,0,0.3);
   }
-  .card:focus-visible{
-    outline: 2px solid var(--amber);
-    outline-offset: 3px;
-  }
+  .card:focus-visible{ outline: 2px solid var(--amber); outline-offset: 3px; }
   .card:active{ transform: translateY(-1px); }
-
-  /* punch holes — card-catalog detail */
   .card::before{
     content:"";
     position:absolute;
@@ -193,7 +224,6 @@
     box-shadow: 0 18px 0 var(--ink);
     opacity:0.55;
   }
-
   .card-tag{
     font-family:'IBM Plex Mono', monospace;
     font-weight:600;
@@ -220,19 +250,13 @@
 
   /* ---------- result screen ---------- */
   .back{
-    background:none;
-    border:none;
-    color:#C9C2AE;
-    font-size:0.92rem;
-    padding: 6px 0;
-    margin-bottom: 22px;
-    display:inline-flex;
-    align-items:center;
-    gap:6px;
+    background:none; border:none;
+    color:#C9C2AE; font-size:0.92rem;
+    padding: 6px 0; margin-bottom: 22px;
+    display:inline-flex; align-items:center; gap:6px;
   }
   .back:hover{ color: var(--amber); }
   .back:focus-visible{ outline:2px solid var(--amber); outline-offset:3px; }
-
   .result-card{
     background: var(--paper);
     color:#27241D;
@@ -252,20 +276,15 @@
     opacity:0.5;
   }
   .result-head{
-    display:flex;
-    align-items:baseline;
-    gap:14px;
-    padding-left: 24px;
-    flex-wrap:wrap;
+    display:flex; align-items:baseline; gap:14px;
+    padding-left: 24px; flex-wrap:wrap;
   }
   .result-tag{
     font-family:'IBM Plex Mono', monospace;
-    font-weight:600;
-    font-size:0.85rem;
+    font-weight:600; font-size:0.85rem;
     color: var(--amber-deep);
     border:1px solid rgba(156,102,30,0.4);
-    border-radius:6px;
-    padding:3px 8px;
+    border-radius:6px; padding:3px 8px;
   }
   .result-title{
     font-family:'Fraunces', Georgia, serif;
@@ -277,84 +296,52 @@
     padding-left:24px;
     margin: 10px 0 24px;
     color:#5B5347;
-    font-size:1rem;
-    line-height:1.5;
+    font-size:1rem; line-height:1.5;
     max-width:620px;
   }
-
   .breakdown{
-    padding-left:24px;
-    margin-bottom: 26px;
-    display:flex;
-    flex-direction:column;
-    gap:10px;
+    padding-left:24px; margin-bottom: 26px;
+    display:flex; flex-direction:column; gap:10px;
   }
-  .b-row{
-    display:flex;
-    gap:14px;
-    align-items:flex-start;
-  }
+  .b-row{ display:flex; gap:14px; align-items:flex-start; }
   .b-letter{
     font-family:'IBM Plex Mono', monospace;
-    font-weight:600;
-    font-size:0.85rem;
-    background: var(--ink);
-    color: var(--cream);
-    width:26px; height:26px;
-    border-radius:6px;
-    display:flex;
-    align-items:center;
-    justify-content:center;
+    font-weight:600; font-size:0.85rem;
+    background: var(--ink); color: var(--cream);
+    width:26px; height:26px; border-radius:6px;
+    display:flex; align-items:center; justify-content:center;
     flex-shrink:0;
   }
   .b-text{ font-size:0.95rem; line-height:1.4; padding-top:2px; }
   .b-text strong{ color:#27241D; }
-
-  .prompt-block{
-    padding-left:24px;
-    margin-bottom: 22px;
-  }
+  .prompt-block{ padding-left:24px; margin-bottom: 22px; }
   .prompt-label{
     font-family:'IBM Plex Mono', monospace;
-    font-size:0.7rem;
-    letter-spacing:0.1em;
+    font-size:0.7rem; letter-spacing:0.1em;
     text-transform:uppercase;
-    color: var(--ink-soft-2);
-    margin-bottom:8px;
+    color: var(--ink-soft-2); margin-bottom:8px;
   }
   pre.prompt-text{
-    background: var(--ink);
-    color: #E9E1CF;
+    background: var(--ink); color: #E9E1CF;
     font-family:'IBM Plex Mono', monospace;
-    font-size:0.86rem;
-    line-height:1.65;
-    padding: 18px 18px;
-    border-radius: 10px;
-    white-space: pre-wrap;
-    word-break: break-word;
+    font-size:0.86rem; line-height:1.65;
+    padding: 18px 18px; border-radius: 10px;
+    white-space: pre-wrap; word-break: break-word;
     margin:0 0 14px;
-    max-height: 360px;
-    overflow-y:auto;
+    max-height: 360px; overflow-y:auto;
   }
   .copy-btn{
-    background: var(--amber);
-    color: var(--ink);
-    border:none;
-    font-weight:600;
-    font-size:0.92rem;
-    padding: 11px 20px;
-    border-radius: 8px;
+    background: var(--amber); color: var(--ink);
+    border:none; font-weight:600; font-size:0.92rem;
+    padding: 11px 20px; border-radius: 8px;
     transition: background .15s ease;
   }
   .copy-btn:hover{ background: var(--amber-deep); color:var(--cream); }
   .copy-btn:focus-visible{ outline:2px solid var(--ink); outline-offset:2px; }
   .copy-btn[data-copied="true"]{ background:#3E6B66; color:var(--cream); }
-
   .tip{
     padding-left:24px;
-    font-size:0.92rem;
-    color:#5B5347;
-    line-height:1.5;
+    font-size:0.92rem; color:#5B5347; line-height:1.5;
     border-top: 1px dashed rgba(91,83,71,0.3);
     padding-top: 18px;
   }
@@ -362,12 +349,9 @@
 
   /* ---------- footer ---------- */
   .footer{
-    margin-top: 56px;
-    padding-top: 22px;
+    margin-top: 56px; padding-top: 22px;
     border-top: 1px solid var(--rule);
-    font-size:0.82rem;
-    color:#8B8270;
-    line-height:1.6;
+    font-size:0.82rem; color:#8B8270; line-height:1.6;
   }
   .footer a{ color:#C9882E; text-decoration:none; }
   .footer a:hover{ text-decoration:underline; }
@@ -378,8 +362,8 @@
     .result-card{ padding: 26px 18px 22px; }
     .result-head, .result-when, .breakdown, .prompt-block, .tip{ padding-left:0; }
     .result-card::before{ display:none; }
+    .topbar-right{ gap:8px; }
   }
-
   @media (prefers-reduced-motion: reduce){
     *{ transition:none !important; animation:none !important; }
   }
@@ -390,15 +374,23 @@
 
   <div class="topbar">
     <div class="eyebrow">Promptbook <span class="dim">·</span> Umiejętności Jutra AI 3.0</div>
-    <div class="mode-toggle" role="tablist" aria-label="Tryb">
-      <button class="mode-btn" type="button" role="tab" data-mode="content" data-active="true" aria-selected="true">Content</button>
-      <button class="mode-btn" type="button" role="tab" data-mode="sales" data-active="false" aria-selected="false">Sprzedaż</button>
+    <div class="topbar-right">
+      <div class="mode-toggle" role="tablist" aria-label="Tryb / Mode">
+        <button class="mode-btn" type="button" role="tab" data-mode="content" data-active="true" aria-selected="true" data-i18n="modeContent">Content</button>
+        <button class="mode-btn" type="button" role="tab" data-mode="sales" data-active="false" aria-selected="false" data-i18n="modeSales">Sprzedaż</button>
+      </div>
+      <div class="lang-wrap">
+        <select id="langSelect" class="lang-select mono" aria-label="Język / Language">
+          <option value="pl">Polski</option>
+          <option value="en">English</option>
+        </select>
+      </div>
     </div>
   </div>
 
   <section id="screen-grid" class="screen">
-    <h1 class="headline">Co dziś piszesz?</h1>
-    <p class="sub">Wybierz kartę. Dostajesz framework, jego strukturę i gotowy prompt do wklejenia w AI.</p>
+    <h1 class="headline" id="headline">Co dziś piszesz?</h1>
+    <p class="sub" id="sub">Wybierz kartę. Dostajesz framework, jego strukturę i gotowy prompt do wklejenia w AI.</p>
     <div class="grid" id="cardGrid"></div>
   </section>
 
@@ -412,15 +404,15 @@
       <p class="result-when" id="resWhen"></p>
       <div class="breakdown" id="resBreakdown"></div>
       <div class="prompt-block">
-        <div class="prompt-label">Gotowy prompt — skopiuj i wklej, uzupełnij nawiasy</div>
+        <div class="prompt-label" id="promptLabel">Gotowy prompt — skopiuj i wklej, uzupełnij nawiasy</div>
         <pre class="prompt-text" id="resPrompt"></pre>
         <button class="copy-btn" id="copyBtn">Kopiuj prompt</button>
       </div>
-      <div class="tip" id="tipBox"><b>Pro tip:</b> <span id="tipText"></span></div>
+      <div class="tip" id="tipBox"><b id="tipLabel">Pro tip:</b> <span id="tipText"></span></div>
     </div>
   </section>
 
-  <div class="footer">
+  <div class="footer" id="footer">
     Promptbook stworzony po kursie <strong>Umiejętności Jutra AI 3.0</strong> (Google × SGH).<br>
     Frameworki copywriterskie: <strong>Paweł Tkaczyk</strong>. To narzędzie nie jest oficjalnym materiałem programu — to fanowski skrót do najczęściej używanych modeli z modułów pisania treści i sprzedaży.
   </div>
@@ -430,206 +422,346 @@
 <script>
 (function(){
 
-  // ============== DANE — frameworki Content/Copy ==============
+  // ============== I18N — UI strings ==============
+  var STRINGS = {
+    pl: {
+      title: "Promptbook — Co dziś piszesz?",
+      headline: "Co dziś piszesz?",
+      sub: "Wybierz kartę. Dostajesz framework, jego strukturę i gotowy prompt do wklejenia w AI.",
+      modeContent: "Content",
+      modeSales: "Sprzedaż",
+      back: "← Wybierz inną kartę",
+      promptLabel: "Gotowy prompt — skopiuj i wklej, uzupełnij nawiasy",
+      copyDefault: "Kopiuj prompt",
+      copyDone: "Skopiowano ✓",
+      copyFail: "Nie udało się — zaznacz ręcznie",
+      tipLabel: "Pro tip:",
+      tip: "jeśli pierwsza odpowiedź jest zbyt ogólna, dopisz na końcu promptu: „Zanim odpowiesz, zadaj mi pytania, które pomogą Ci to zrobić lepiej.” To wymusza dopytanie, zamiast zgadywania.",
+      footer: 'Promptbook stworzony po kursie <strong>Umiejętności Jutra AI 3.0</strong> (Google × SGH).<br>Frameworki copywriterskie: <strong>Paweł Tkaczyk</strong>. To narzędzie nie jest oficjalnym materiałem programu — to fanowski skrót do najczęściej używanych modeli z modułów pisania treści i sprzedaży.'
+    },
+    en: {
+      title: "Promptbook — What are you writing today?",
+      headline: "What are you writing today?",
+      sub: "Pick a card. You get the framework, its structure, and a ready-to-paste prompt for AI.",
+      modeContent: "Content",
+      modeSales: "Sales",
+      back: "← Pick another card",
+      promptLabel: "Ready prompt — copy and paste, fill in the brackets",
+      copyDefault: "Copy prompt",
+      copyDone: "Copied ✓",
+      copyFail: "Couldn't copy — select manually",
+      tipLabel: "Pro tip:",
+      tip: "if the first answer is too generic, add at the end of the prompt: \"Before you answer, ask me questions that will help you do this better.\" This forces follow-up questions instead of guessing.",
+      footer: 'Promptbook built after the <strong>Umiejętności Jutra AI 3.0</strong> course (Google × SGH).<br>Copywriting frameworks: <strong>Paweł Tkaczyk</strong>. This tool is not official program material — it is a fan-made shortcut to the most-used models from the writing and sales modules.'
+    }
+  };
+
+  // ============== DATA — frameworks (bilingual) ==============
+  // Each card has { id, tag, title:{pl,en}, q:{pl,en}, when:{pl,en}, breakdown:{pl,en}, prompt:{pl,en} }
+
   var CARDS_CONTENT = [
     {
-      id:0, tag:"00", title:"Persona i insight", q:"Nie znam dobrze mojego klienta",
-      when:"Zacznij tutaj, jeśli jeszcze nie masz dobrze opisanego odbiorcy. Każda inna karta działa lepiej, gdy to już masz.",
-      breakdown:[
-        ["K","Kto","tożsamość odbiorcy"],
-        ["C","Co","jego cel — co stara się osiągnąć"],
-        ["G","Gdzie","kontekst i kanał, w którym go spotykasz"],
-        ["J","Jak","konkretna sytuacja użycia produktu"],
-        ["D","Dlaczego","głębsza motywacja — insight"]
-      ],
-      prompt:"Pomóż mi zbudować personę i insight konsumencki dla: [PRODUKT / USŁUGA].\n\nZanim zaczniesz, zadaj mi po jednym pytaniu na temat: Kto (tożsamość odbiorcy), Co (jaki cel chce osiągnąć), Gdzie (w jakim kontekście/kanale go spotykam), Jak (konkretna sytuacja użycia), Dlaczego (jego głębsza motywacja). Czekaj na moją odpowiedź po każdym pytaniu.\n\nNa podstawie odpowiedzi przygotuj:\n1. Krótki profil persony (imię, 2-3 lęki, 2-3 marzenia, jeden codzienny rytuał).\n2. Insight w strukturze: Chcę… / Ale… / Ponieważ… — jedna nieoczywista prawda o tym kliencie."
+      id:0, tag:"00",
+      title:{ pl:"Persona i insight", en:"Persona & insight" },
+      q:{ pl:"Nie znam dobrze mojego klienta", en:"I don't really know my customer" },
+      when:{
+        pl:"Zacznij tutaj, jeśli jeszcze nie masz dobrze opisanego odbiorcy. Każda inna karta działa lepiej, gdy to już masz.",
+        en:"Start here if you don't have a well-described audience yet. Every other card works better once you do."
+      },
+      breakdown:{
+        pl:[["K","Kto","tożsamość odbiorcy"],["C","Co","jego cel — co stara się osiągnąć"],["G","Gdzie","kontekst i kanał, w którym go spotykasz"],["J","Jak","konkretna sytuacja użycia produktu"],["D","Dlaczego","głębsza motywacja — insight"]],
+        en:[["W","Who","the audience's identity"],["W","What","their goal — what they're trying to achieve"],["W","Where","the context and channel where you meet them"],["H","How","the concrete situation in which the product is used"],["W","Why","the deeper motivation — the insight"]]
+      },
+      prompt:{
+        pl:"Pomóż mi zbudować personę i insight konsumencki dla: [PRODUKT / USŁUGA].\n\nZanim zaczniesz, zadaj mi po jednym pytaniu na temat: Kto (tożsamość odbiorcy), Co (jaki cel chce osiągnąć), Gdzie (w jakim kontekście/kanale go spotykam), Jak (konkretna sytuacja użycia), Dlaczego (jego głębsza motywacja). Czekaj na moją odpowiedź po każdym pytaniu.\n\nNa podstawie odpowiedzi przygotuj:\n1. Krótki profil persony (imię, 2-3 lęki, 2-3 marzenia, jeden codzienny rytuał).\n2. Insight w strukturze: Chcę… / Ale… / Ponieważ… — jedna nieoczywista prawda o tym kliencie.",
+        en:"Help me build a persona and consumer insight for: [PRODUCT / SERVICE].\n\nBefore you start, ask me one question at a time about: Who (audience identity), What (what goal they want to achieve), Where (in what context/channel I meet them), How (concrete usage situation), Why (their deeper motivation). Wait for my answer after each question.\n\nBased on the answers, prepare:\n1. A short persona profile (name, 2-3 fears, 2-3 dreams, one daily ritual).\n2. An insight in the structure: I want… / But… / Because… — one non-obvious truth about this customer."
+      }
     },
     {
-      id:1, tag:"01", title:"SPICE", q:"Tekst na stronę WWW",
-      when:"Budujesz lub przepisujesz stronę, landing page albo całą sekcję oferty.",
-      breakdown:[
-        ["S","Sections","jakie sekcje ma mieć strona"],
-        ["P","Prompt variables","kluczowe dane o ofercie"],
-        ["I","Instructions","wytyczne stylistyczne"],
-        ["C","Context","kontekst marki i rynku"],
-        ["E","Examples","wzorce stylu / przykłady"]
-      ],
-      prompt:"Chcę przygotować tekst na [NAZWA STRONY / SEKCJI] według frameworku SPICE.\n\nZanim zaczniesz pisać, przeprowadź ze mną krótki wywiad — zadawaj pytania jedno po drugim:\n(S) Sections — jakie sekcje ma zawierać ta strona?\n(P) Prompt variables — jakie konkretne dane o ofercie muszę Ci podać?\n(I) Instructions — jakich zasad stylistycznych mam się trzymać?\n(C) Context — co powinieneś wiedzieć o marce i rynku?\n(E) Examples — czy mam jakiś wzorzec stylu do pokazania?\n\nGdy uznasz, że masz wystarczająco informacji, napisz kompletny tekst strony podzielony na sekcje, gotowy do wdrożenia."
+      id:1, tag:"01",
+      title:{ pl:"SPICE", en:"SPICE" },
+      q:{ pl:"Tekst na stronę WWW", en:"Website copy" },
+      when:{
+        pl:"Budujesz lub przepisujesz stronę, landing page albo całą sekcję oferty.",
+        en:"You're building or rewriting a website, landing page, or a whole offer section."
+      },
+      breakdown:{
+        pl:[["S","Sections","jakie sekcje ma mieć strona"],["P","Prompt variables","kluczowe dane o ofercie"],["I","Instructions","wytyczne stylistyczne"],["C","Context","kontekst marki i rynku"],["E","Examples","wzorce stylu / przykłady"]],
+        en:[["S","Sections","what sections the page should have"],["P","Prompt variables","key data about the offer"],["I","Instructions","stylistic guidelines"],["C","Context","brand and market context"],["E","Examples","style references / examples"]]
+      },
+      prompt:{
+        pl:"Chcę przygotować tekst na [NAZWA STRONY / SEKCJI] według frameworku SPICE.\n\nZanim zaczniesz pisać, przeprowadź ze mną krótki wywiad — zadawaj pytania jedno po drugim:\n(S) Sections — jakie sekcje ma zawierać ta strona?\n(P) Prompt variables — jakie konkretne dane o ofercie muszę Ci podać?\n(I) Instructions — jakich zasad stylistycznych mam się trzymać?\n(C) Context — co powinieneś wiedzieć o marce i rynku?\n(E) Examples — czy mam jakiś wzorzec stylu do pokazania?\n\nGdy uznasz, że masz wystarczająco informacji, napisz kompletny tekst strony podzielony na sekcje, gotowy do wdrożenia.",
+        en:"I want to prepare copy for [PAGE / SECTION NAME] using the SPICE framework.\n\nBefore you start writing, run a short interview with me — ask questions one at a time:\n(S) Sections — what sections should this page contain?\n(P) Prompt variables — what concrete data about the offer do I need to give you?\n(I) Instructions — what stylistic rules should I follow?\n(C) Context — what should you know about the brand and the market?\n(E) Examples — do I have a style reference to show you?\n\nWhen you feel you have enough information, write the full page copy split into sections, ready to deploy."
+      }
     },
     {
-      id:2, tag:"02", title:"PAS", q:"Reklama / krótkie hasło",
-      when:"Krótkie formy z limitem znaków: Google Ads, baner, slogan, nagłówek.",
-      breakdown:[
-        ["P","Problem","ból persony w jednym zdaniu"],
-        ["A","Agitate","pogłębienie problemu, konsekwencje"],
-        ["S","Solve","produkt jako rozwiązanie"]
-      ],
-      prompt:"Piszemy w modelu PAS (Problem – Agitate – Solve).\n\nProdukt/usługa: [PRODUKT]\nPersona: [PERSONA]\nLimit znaków: [np. nagłówek 30 znaków, opis 90 znaków]\n\n(P) Nazwij ból persony w jednym mocnym zdaniu.\n(A) Pogłęb ten problem — pokaż konsekwencje, jeśli nic się nie zmieni.\n(S) Zaprezentuj [PRODUKT] jako rozwiązanie.\n\nWygeneruj 5 wariantów nagłówka i 3 warianty opisu, różniące się natężeniem „zaognienia” problemu — do testów A/B."
+      id:2, tag:"02",
+      title:{ pl:"PAS", en:"PAS" },
+      q:{ pl:"Reklama / krótkie hasło", en:"Ad / short headline" },
+      when:{
+        pl:"Krótkie formy z limitem znaków: Google Ads, baner, slogan, nagłówek.",
+        en:"Short formats with a character limit: Google Ads, banner, slogan, headline."
+      },
+      breakdown:{
+        pl:[["P","Problem","ból persony w jednym zdaniu"],["A","Agitate","pogłębienie problemu, konsekwencje"],["S","Solve","produkt jako rozwiązanie"]],
+        en:[["P","Problem","the persona's pain in one sentence"],["A","Agitate","deepen the problem, show consequences"],["S","Solve","the product as the solution"]]
+      },
+      prompt:{
+        pl:"Piszemy w modelu PAS (Problem – Agitate – Solve).\n\nProdukt/usługa: [PRODUKT]\nPersona: [PERSONA]\nLimit znaków: [np. nagłówek 30 znaków, opis 90 znaków]\n\n(P) Nazwij ból persony w jednym mocnym zdaniu.\n(A) Pogłęb ten problem — pokaż konsekwencje, jeśli nic się nie zmieni.\n(S) Zaprezentuj [PRODUKT] jako rozwiązanie.\n\nWygeneruj 5 wariantów nagłówka i 3 warianty opisu, różniące się natężeniem „zaognienia” problemu — do testów A/B.",
+        en:"We're writing in the PAS model (Problem – Agitate – Solve).\n\nProduct/service: [PRODUCT]\nPersona: [PERSONA]\nCharacter limit: [e.g. headline 30 chars, description 90 chars]\n\n(P) Name the persona's pain in one strong sentence.\n(A) Deepen the problem — show the consequences if nothing changes.\n(S) Present [PRODUCT] as the solution.\n\nGenerate 5 headline variants and 3 description variants, differing in the intensity of problem agitation — for A/B testing."
+      }
     },
     {
-      id:3, tag:"03", title:"FAB", q:"Opis produktu",
-      when:"Karta produktu w e-commerce albo dowolny opis, który ma przekonać do zakupu.",
-      breakdown:[
-        ["F","Features","fakty, parametry produktu"],
-        ["A","Advantages","co ta cecha realnie robi"],
-        ["B","Benefits","co z tego ma klient"]
-      ],
-      prompt:"Pomóż mi napisać opis produktu w modelu FAB.\n\nProdukt: [PRODUKT]\nPersona: [PERSONA]\n\nDla każdej cechy produktu rozpisz: (F) cechę/fakt, (A) co ta cecha realnie robi, (B) jaki problem persony to rozwiązuje.\n\nNastępnie złóż to w jeden płynny opis: zacznij od emocjonalnego wstępu odwołującego się do obawy lub potrzeby persony, w środku rozwiń korzyści, zakończ jasnym wezwaniem do działania."
+      id:3, tag:"03",
+      title:{ pl:"FAB", en:"FAB" },
+      q:{ pl:"Opis produktu", en:"Product description" },
+      when:{
+        pl:"Karta produktu w e-commerce albo dowolny opis, który ma przekonać do zakupu.",
+        en:"E-commerce product page or any description meant to drive a purchase."
+      },
+      breakdown:{
+        pl:[["F","Features","fakty, parametry produktu"],["A","Advantages","co ta cecha realnie robi"],["B","Benefits","co z tego ma klient"]],
+        en:[["F","Features","facts, product specs"],["A","Advantages","what the feature actually does"],["B","Benefits","what the customer gets out of it"]]
+      },
+      prompt:{
+        pl:"Pomóż mi napisać opis produktu w modelu FAB.\n\nProdukt: [PRODUKT]\nPersona: [PERSONA]\n\nDla każdej cechy produktu rozpisz: (F) cechę/fakt, (A) co ta cecha realnie robi, (B) jaki problem persony to rozwiązuje.\n\nNastępnie złóż to w jeden płynny opis: zacznij od emocjonalnego wstępu odwołującego się do obawy lub potrzeby persony, w środku rozwiń korzyści, zakończ jasnym wezwaniem do działania.",
+        en:"Help me write a product description in the FAB model.\n\nProduct: [PRODUCT]\nPersona: [PERSONA]\n\nFor each product feature, break out: (F) the feature/fact, (A) what the feature actually does, (B) what persona problem it solves.\n\nThen weave this into one flowing description: open with an emotional hook tied to the persona's fear or need, expand the benefits in the middle, end with a clear call to action."
+      }
     },
     {
-      id:4, tag:"04", title:"FFAB — macierz treści", q:"Plan postów na miesiąc",
-      when:"Potrzebujesz dużo tematów z jednego produktu — content plan, kalendarz postów.",
-      breakdown:[
-        ["F→A→B","Punkt wyjścia","ten sam model FAB co w karcie 03"],
-        ["E","Edukacyjnie","temat tłumaczący „jak to działa”"],
-        ["E","Ekspercko","porównania, analiza, dane"],
-        ["L","Lifestylowo","jak produkt wpisuje się w codzienność"]
-      ],
-      prompt:"Mam produkt: [PRODUKT] i jego model FAB:\nCechy: [...]\nZalety: [...]\nKorzyści: [...]\n\nStwórz macierz treści: dla każdej korzyści zaproponuj po 3 tematy w trzech rejestrach — edukacyjnym, eksperckim i lifestylowym.\n\nPodaj wynik w tabeli: Korzyść | Temat edukacyjny | Temat ekspercki | Temat lifestylowy.\nCel: [LICZBA] tematów na [OKRES, np. miesiąc]."
+      id:4, tag:"04",
+      title:{ pl:"FFAB — macierz treści", en:"FFAB — content matrix" },
+      q:{ pl:"Plan postów na miesiąc", en:"A month of post ideas" },
+      when:{
+        pl:"Potrzebujesz dużo tematów z jednego produktu — content plan, kalendarz postów.",
+        en:"You need lots of topics from a single product — a content plan, a posting calendar."
+      },
+      breakdown:{
+        pl:[["F→A→B","Punkt wyjścia","ten sam model FAB co w karcie 03"],["E","Edukacyjnie","temat tłumaczący „jak to działa”"],["E","Ekspercko","porównania, analiza, dane"],["L","Lifestylowo","jak produkt wpisuje się w codzienność"]],
+        en:[["F→A→B","Starting point","same FAB model as card 03"],["E","Educational","a topic explaining \"how it works\""],["E","Expert","comparisons, analysis, data"],["L","Lifestyle","how the product fits into everyday life"]]
+      },
+      prompt:{
+        pl:"Mam produkt: [PRODUKT] i jego model FAB:\nCechy: [...]\nZalety: [...]\nKorzyści: [...]\n\nStwórz macierz treści: dla każdej korzyści zaproponuj po 3 tematy w trzech rejestrach — edukacyjnym, eksperckim i lifestylowym.\n\nPodaj wynik w tabeli: Korzyść | Temat edukacyjny | Temat ekspercki | Temat lifestylowy.\nCel: [LICZBA] tematów na [OKRES, np. miesiąc].",
+        en:"I have a product: [PRODUCT] and its FAB model:\nFeatures: [...]\nAdvantages: [...]\nBenefits: [...]\n\nCreate a content matrix: for each benefit, propose 3 topics in three registers — educational, expert, and lifestyle.\n\nReturn the result in a table: Benefit | Educational topic | Expert topic | Lifestyle topic.\nTarget: [NUMBER] topics for [PERIOD, e.g. month]."
+      }
     },
     {
-      id:5, tag:"05", title:"AIDA", q:"Pojedynczy post / artykuł",
-      when:"Ogólny tekst marketingowy — post, artykuł, dłuższy copy, gdzie liczy się cała droga od uwagi do akcji.",
-      breakdown:[
-        ["A","Attract","przyciągnięcie uwagi"],
-        ["I","Interest","pokazanie zrozumienia problemu"],
-        ["D","Desire","budowanie chęci przez korzyści"],
-        ["A","Action","jasne wezwanie do działania"]
-      ],
-      prompt:"Napisz [TYP TEKSTU, np. post na LinkedIn] według modelu AIDA.\n\nPersona: [PERSONA]\nOferta: [OFERTA]\n\n(Attract) Zacznij intrygującym nagłówkiem lub pytaniem.\n(Interest) Pokaż, że rozumiesz problem persony.\n(Desire) Zbuduj chęć posiadania rozwiązania — przez korzyści, nie cechy.\n(Action) Zakończ jasnym wezwaniem do działania: [KONKRETNA AKCJA].\n\nTon: [TON]. Długość: [LIMIT]."
+      id:5, tag:"05",
+      title:{ pl:"AIDA", en:"AIDA" },
+      q:{ pl:"Pojedynczy post / artykuł", en:"A single post / article" },
+      when:{
+        pl:"Ogólny tekst marketingowy — post, artykuł, dłuższy copy, gdzie liczy się cała droga od uwagi do akcji.",
+        en:"General marketing copy — a post, article, longer piece where the full attention-to-action arc matters."
+      },
+      breakdown:{
+        pl:[["A","Attract","przyciągnięcie uwagi"],["I","Interest","pokazanie zrozumienia problemu"],["D","Desire","budowanie chęci przez korzyści"],["A","Action","jasne wezwanie do działania"]],
+        en:[["A","Attract","grab attention"],["I","Interest","show you understand the problem"],["D","Desire","build desire through benefits"],["A","Action","clear call to action"]]
+      },
+      prompt:{
+        pl:"Napisz [TYP TEKSTU, np. post na LinkedIn] według modelu AIDA.\n\nPersona: [PERSONA]\nOferta: [OFERTA]\n\n(Attract) Zacznij intrygującym nagłówkiem lub pytaniem.\n(Interest) Pokaż, że rozumiesz problem persony.\n(Desire) Zbuduj chęć posiadania rozwiązania — przez korzyści, nie cechy.\n(Action) Zakończ jasnym wezwaniem do działania: [KONKRETNA AKCJA].\n\nTon: [TON]. Długość: [LIMIT].",
+        en:"Write a [TEXT TYPE, e.g. LinkedIn post] using the AIDA model.\n\nPersona: [PERSONA]\nOffer: [OFFER]\n\n(Attract) Open with an intriguing headline or question.\n(Interest) Show that you understand the persona's problem.\n(Desire) Build desire for the solution — through benefits, not features.\n(Action) End with a clear call to action: [SPECIFIC ACTION].\n\nTone: [TONE]. Length: [LIMIT]."
+      }
     },
     {
-      id:6, tag:"06", title:"Storytelling — biograf", q:"Strona „O nas”",
-      when:"Strona „O nas” albo dowolna historia marki, która ma budować więź, nie listę osiągnięć.",
-      breakdown:[
-        ["1","Rola","AI jako biograf, nie autor z głowy"],
-        ["2","Wywiad","pytania o moment zapalny, jedno po drugim"],
-        ["3","Detale","zmysłowe obrazy zamiast frazesów"],
-        ["4","Tekst","finalna wersja po wywiadzie"]
-      ],
-      prompt:"Wciel się w rolę doświadczonego biografa. Twoim zadaniem jest napisać moją stronę „O nas” techniką storytellingu.\n\nZanim zaczniesz pisać, przeprowadź ze mną wywiad — zadawaj pytania jedno po drugim. Dopytuj o moment zapalny: co widziałem/widziałam, co czułem/czułam, dlaczego uznałem/uznałam dotychczasowy stan rzeczy za nie do przyjęcia. Pytaj, aż uznasz, że masz wystarczająco zmysłowych detali.\n\nDopiero potem napisz finalny tekst strony „O nas” — zacznij od konkretnej sceny, nie od ogólnego hasła, a zakończ naturalnym przejściem do tego, co robimy teraz."
+      id:6, tag:"06",
+      title:{ pl:"Storytelling — biograf", en:"Storytelling — biographer" },
+      q:{ pl:"Strona „O nas”", en:"\"About us\" page" },
+      when:{
+        pl:"Strona „O nas” albo dowolna historia marki, która ma budować więź, nie listę osiągnięć.",
+        en:"An \"About us\" page or any brand story meant to build connection, not list achievements."
+      },
+      breakdown:{
+        pl:[["1","Rola","AI jako biograf, nie autor z głowy"],["2","Wywiad","pytania o moment zapalny, jedno po drugim"],["3","Detale","zmysłowe obrazy zamiast frazesów"],["4","Tekst","finalna wersja po wywiadzie"]],
+        en:[["1","Role","AI as biographer, not author guessing from scratch"],["2","Interview","questions about the spark moment, one at a time"],["3","Details","sensory imagery instead of clichés"],["4","Text","the final version after the interview"]]
+      },
+      prompt:{
+        pl:"Wciel się w rolę doświadczonego biografa. Twoim zadaniem jest napisać moją stronę „O nas” techniką storytellingu.\n\nZanim zaczniesz pisać, przeprowadź ze mną wywiad — zadawaj pytania jedno po drugim. Dopytuj o moment zapalny: co widziałem/widziałam, co czułem/czułam, dlaczego uznałem/uznałam dotychczasowy stan rzeczy za nie do przyjęcia. Pytaj, aż uznasz, że masz wystarczająco zmysłowych detali.\n\nDopiero potem napisz finalny tekst strony „O nas” — zacznij od konkretnej sceny, nie od ogólnego hasła, a zakończ naturalnym przejściem do tego, co robimy teraz.",
+        en:"Take on the role of an experienced biographer. Your task is to write my \"About us\" page using storytelling.\n\nBefore you start writing, interview me — ask questions one at a time. Probe for the spark moment: what I saw, what I felt, why I decided the existing state of things was unacceptable. Keep asking until you feel you have enough sensory detail.\n\nOnly then write the final \"About us\" copy — open with a concrete scene, not a general tagline, and end with a natural transition to what we're doing now."
+      }
     },
     {
-      id:7, tag:"07", title:"Archetypy i redakcja", q:"Mam tekst, trzeba go odświeżyć",
-      when:"Masz już gotowy tekst, ale brzmi sztywno albo bez charakteru.",
-      breakdown:[
-        ["B","Buntownik","prowokacyjny, łamiący zasady"],
-        ["O","Opiekun","empatyczny, wspierający"],
-        ["M","Mędrzec","fakty, logika, autorytet"]
-      ],
-      prompt:"Przejrzyj poniższy tekst i zredaguj go tak, jakby napisał go archetyp: [BUNTOWNIK / OPIEKUN / MĘDRZEC / INNY].\n\nZachowaj sens i fakty. Zmień ton, rytm zdań i słownictwo, żeby brzmiało spójnie z tym archetypem.\n\nNa końcu wskaż 3 miejsca, w których oryginalny tekst był najbardziej generyczny, i wyjaśnij, co zmieniłeś.\n\nTekst:\n[WKLEJ TEKST]"
+      id:7, tag:"07",
+      title:{ pl:"Archetypy i redakcja", en:"Archetypes & editing" },
+      q:{ pl:"Mam tekst, trzeba go odświeżyć", en:"I have text, it needs a refresh" },
+      when:{
+        pl:"Masz już gotowy tekst, ale brzmi sztywno albo bez charakteru.",
+        en:"You already have copy but it sounds stiff or lacks personality."
+      },
+      breakdown:{
+        pl:[["B","Buntownik","prowokacyjny, łamiący zasady"],["O","Opiekun","empatyczny, wspierający"],["M","Mędrzec","fakty, logika, autorytet"]],
+        en:[["R","Rebel","provocative, rule-breaking"],["C","Caregiver","empathetic, supportive"],["S","Sage","facts, logic, authority"]]
+      },
+      prompt:{
+        pl:"Przejrzyj poniższy tekst i zredaguj go tak, jakby napisał go archetyp: [BUNTOWNIK / OPIEKUN / MĘDRZEC / INNY].\n\nZachowaj sens i fakty. Zmień ton, rytm zdań i słownictwo, żeby brzmiało spójnie z tym archetypem.\n\nNa końcu wskaż 3 miejsca, w których oryginalny tekst był najbardziej generyczny, i wyjaśnij, co zmieniłeś.\n\nTekst:\n[WKLEJ TEKST]",
+        en:"Review the text below and edit it as if it had been written by the archetype: [REBEL / CAREGIVER / SAGE / OTHER].\n\nKeep the meaning and facts. Change the tone, sentence rhythm and vocabulary so it reads consistently with that archetype.\n\nAt the end, point out 3 places where the original text was most generic and explain what you changed.\n\nText:\n[PASTE TEXT]"
+      }
     },
     {
-      id:8, tag:"08", title:"Kwiat Lotosu", q:"Blokada, potrzebuję dużo pomysłów",
-      when:"Czysta kartka. Potrzebujesz dziesiątek pomysłów z jednego tematu.",
-      breakdown:[
-        ["1","Rdzeń","jeden główny temat w centrum"],
-        ["8","Płatki","8 kluczowych obszarów wokół niego"],
-        ["64","Rozwinięcie","każdy płatek → 8 nowych, konkretnych pomysłów"]
-      ],
-      prompt:"Zastosuj technikę Kwiatu Lotosu dla tematu: [TEMAT].\n\nKrok 1: Zaproponuj 8 kluczowych obszarów/podtematów wokół tego tematu.\nKrok 2: Dla każdego z 8 obszarów zaproponuj kolejnych 8 konkretnych, gotowych do wdrożenia pomysłów (łącznie 64).\n\nNie ograniczaj się do najbardziej oczywistych skojarzeń — szukaj nieoczywistych, ale sensownych połączeń."
+      id:8, tag:"08",
+      title:{ pl:"Kwiat Lotosu", en:"Lotus Blossom" },
+      q:{ pl:"Blokada, potrzebuję dużo pomysłów", en:"Blocked, I need lots of ideas" },
+      when:{
+        pl:"Czysta kartka. Potrzebujesz dziesiątek pomysłów z jednego tematu.",
+        en:"Blank page. You need dozens of ideas from a single topic."
+      },
+      breakdown:{
+        pl:[["1","Rdzeń","jeden główny temat w centrum"],["8","Płatki","8 kluczowych obszarów wokół niego"],["64","Rozwinięcie","każdy płatek → 8 nowych, konkretnych pomysłów"]],
+        en:[["1","Core","one main topic in the center"],["8","Petals","8 key areas around it"],["64","Expansion","each petal → 8 new, concrete ideas"]]
+      },
+      prompt:{
+        pl:"Zastosuj technikę Kwiatu Lotosu dla tematu: [TEMAT].\n\nKrok 1: Zaproponuj 8 kluczowych obszarów/podtematów wokół tego tematu.\nKrok 2: Dla każdego z 8 obszarów zaproponuj kolejnych 8 konkretnych, gotowych do wdrożenia pomysłów (łącznie 64).\n\nNie ograniczaj się do najbardziej oczywistych skojarzeń — szukaj nieoczywistych, ale sensownych połączeń.",
+        en:"Apply the Lotus Blossom technique to the topic: [TOPIC].\n\nStep 1: Propose 8 key areas/sub-topics around this topic.\nStep 2: For each of the 8 areas, propose another 8 concrete, ready-to-implement ideas (64 in total).\n\nDon't limit yourself to the most obvious associations — look for non-obvious but sensible connections."
+      }
     },
     {
-      id:9, tag:"09", title:"DELTA", q:"Nie wiem, jak zbudować prompt",
-      when:"Masz cel, ale nie wiesz, jak go dobrze opisać AI.",
-      breakdown:[
-        ["D","Describe","co właściwie tworzysz"],
-        ["E","Example","przykład / wzorzec stylu"],
-        ["L","Limitations","czego AI ma unikać"],
-        ["T","Tone","ton komunikacji"],
-        ["A","Audience","do kogo mówisz"]
-      ],
-      prompt:"Chcę napisać: [CEL].\n\nZanim zaczniesz, zadaj mi pytania, które pomogą Ci zbudować dla mnie najlepszy prompt w modelu DELTA:\nD – co właściwie tworzymy?\nE – jaki przykład/wzorzec stylu mam Ci pokazać?\nL – czego masz unikać?\nT – jaki ton zastosować?\nA – kto jest odbiorcą?\n\nNa końcu pokaż mi gotowy prompt zbudowany w modelu DELTA, zanim wygenerujesz finalny tekst."
+      id:9, tag:"09",
+      title:{ pl:"DELTA", en:"DELTA" },
+      q:{ pl:"Nie wiem, jak zbudować prompt", en:"I don't know how to build the prompt" },
+      when:{
+        pl:"Masz cel, ale nie wiesz, jak go dobrze opisać AI.",
+        en:"You have a goal but don't know how to describe it well to the AI."
+      },
+      breakdown:{
+        pl:[["D","Describe","co właściwie tworzysz"],["E","Example","przykład / wzorzec stylu"],["L","Limitations","czego AI ma unikać"],["T","Tone","ton komunikacji"],["A","Audience","do kogo mówisz"]],
+        en:[["D","Describe","what you're actually making"],["E","Example","an example / style reference"],["L","Limitations","what the AI should avoid"],["T","Tone","tone of voice"],["A","Audience","who you're speaking to"]]
+      },
+      prompt:{
+        pl:"Chcę napisać: [CEL].\n\nZanim zaczniesz, zadaj mi pytania, które pomogą Ci zbudować dla mnie najlepszy prompt w modelu DELTA:\nD – co właściwie tworzymy?\nE – jaki przykład/wzorzec stylu mam Ci pokazać?\nL – czego masz unikać?\nT – jaki ton zastosować?\nA – kto jest odbiorcą?\n\nNa końcu pokaż mi gotowy prompt zbudowany w modelu DELTA, zanim wygenerujesz finalny tekst.",
+        en:"I want to write: [GOAL].\n\nBefore you start, ask me the questions that will help you build the best DELTA prompt for me:\nD – what are we actually creating?\nE – what example/style reference should I show you?\nL – what should you avoid?\nT – what tone should you use?\nA – who is the audience?\n\nAt the end, show me the ready DELTA-built prompt before you generate the final text."
+      }
     }
   ];
 
-  // ============== DANE — frameworki Sprzedaż ==============
   var CARDS_SALES = [
     {
-      id:10, tag:"10", title:"BANT", q:"Szybka kwalifikacja leada (prosty proces)",
-      when:"Stosuj przy prostszych procesach sprzedażowych — np. zapytanie z social media albo formularza kontaktowego.",
-      breakdown:[
-        ["B","Budget","czy są sygnały, że klient ma budżet"],
-        ["A","Authority","czy ta osoba może podjąć decyzję zakupową"],
-        ["N","Need","czy ma realny problem, który rozwiązujemy"],
-        ["T","Timeline","kiedy chce kupić"]
-      ],
-      prompt:"Przeanalizuj poniższą wiadomość/zapytanie od potencjalnego klienta według frameworku BANT.\n\nWiadomość: [WKLEJ TREŚĆ]\n\nOceń: (B) Budget — czy są sygnały, że klient ma budżet? (A) Authority — czy ta osoba może podjąć decyzję zakupową? (N) Need — czy ma realny problem, który rozwiązujemy? (T) Timeline — kiedy chce kupić?\n\nDla każdego punktu, którego nie da się ocenić z treści, zaproponuj jedno konkretne pytanie, które powinienem zadać w pierwszej kolejności."
+      id:10, tag:"10",
+      title:{ pl:"BANT", en:"BANT" },
+      q:{ pl:"Szybka kwalifikacja leada (prosty proces)", en:"Quick lead qualification (simple process)" },
+      when:{
+        pl:"Stosuj przy prostszych procesach sprzedażowych — np. zapytanie z social media albo formularza kontaktowego.",
+        en:"Use for simpler sales processes — e.g. an inquiry from social media or a contact form."
+      },
+      breakdown:{
+        pl:[["B","Budget","czy są sygnały, że klient ma budżet"],["A","Authority","czy ta osoba może podjąć decyzję zakupową"],["N","Need","czy ma realny problem, który rozwiązujemy"],["T","Timeline","kiedy chce kupić"]],
+        en:[["B","Budget","signals that the customer has a budget"],["A","Authority","whether this person can make the purchase decision"],["N","Need","whether they have a real problem we solve"],["T","Timeline","when they want to buy"]]
+      },
+      prompt:{
+        pl:"Przeanalizuj poniższą wiadomość/zapytanie od potencjalnego klienta według frameworku BANT.\n\nWiadomość: [WKLEJ TREŚĆ]\n\nOceń: (B) Budget — czy są sygnały, że klient ma budżet? (A) Authority — czy ta osoba może podjąć decyzję zakupową? (N) Need — czy ma realny problem, który rozwiązujemy? (T) Timeline — kiedy chce kupić?\n\nDla każdego punktu, którego nie da się ocenić z treści, zaproponuj jedno konkretne pytanie, które powinienem zadać w pierwszej kolejności.",
+        en:"Analyze the message/inquiry from a prospect below using the BANT framework.\n\nMessage: [PASTE CONTENT]\n\nAssess: (B) Budget — are there signals the prospect has a budget? (A) Authority — can this person make the purchase decision? (N) Need — do they have a real problem we solve? (T) Timeline — when do they want to buy?\n\nFor every point you can't assess from the content, propose one concrete question I should ask first."
+      }
     },
     {
-      id:11, tag:"11", title:"MEDDIC", q:"Kwalifikacja leada (sprzedaż złożona, B2B)",
-      when:"Stosuj w sprzedaży enterprise/B2B, gdzie decyzja jest wieloetapowa i bierze w niej udział kilka osób.",
-      breakdown:[
-        ["M","Metrics","jakie wymierne korzyści chce osiągnąć klient"],
-        ["E","Economic Buyer","kto ostatecznie kontroluje budżet"],
-        ["D","Decision Criteria","formalne kryteria wyboru dostawcy"],
-        ["D","Decision Process","jak wygląda proces zatwierdzania zakupu"],
-        ["I","Identify Pain","główny, bolesny problem klienta"],
-        ["C","Champion","czy mam wewnętrznego sojusznika w firmie klienta"]
-      ],
-      prompt:"Przeanalizuj poniższe notatki z rozmowy/transkrypcję według frameworku MEDDIC.\n\nNotatki: [WKLEJ TREŚĆ]\n\nOceń każdy element: Metrics (jakie wymierne korzyści chce klient), Economic Buyer (kto kontroluje budżet), Decision Criteria (formalne kryteria wyboru), Decision Process (jak wygląda zatwierdzanie zakupu), Identify Pain (główny bolesny problem), Champion (czy mam wewnętrznego sojusznika).\n\nWypisz, których elementów MEDDIC brakuje, i zaproponuj pytania, które pomogą je uzupełnić na następnej rozmowie."
+      id:11, tag:"11",
+      title:{ pl:"MEDDIC", en:"MEDDIC" },
+      q:{ pl:"Kwalifikacja leada (sprzedaż złożona, B2B)", en:"Lead qualification (complex B2B sale)" },
+      when:{
+        pl:"Stosuj w sprzedaży enterprise/B2B, gdzie decyzja jest wieloetapowa i bierze w niej udział kilka osób.",
+        en:"Use in enterprise/B2B sales where the decision is multi-stage and involves several people."
+      },
+      breakdown:{
+        pl:[["M","Metrics","jakie wymierne korzyści chce osiągnąć klient"],["E","Economic Buyer","kto ostatecznie kontroluje budżet"],["D","Decision Criteria","formalne kryteria wyboru dostawcy"],["D","Decision Process","jak wygląda proces zatwierdzania zakupu"],["I","Identify Pain","główny, bolesny problem klienta"],["C","Champion","czy mam wewnętrznego sojusznika w firmie klienta"]],
+        en:[["M","Metrics","what measurable benefits the customer wants"],["E","Economic Buyer","who ultimately controls the budget"],["D","Decision Criteria","formal vendor selection criteria"],["D","Decision Process","how purchase approval actually works"],["I","Identify Pain","the customer's main painful problem"],["C","Champion","whether I have an internal ally at the customer"]]
+      },
+      prompt:{
+        pl:"Przeanalizuj poniższe notatki z rozmowy/transkrypcję według frameworku MEDDIC.\n\nNotatki: [WKLEJ TREŚĆ]\n\nOceń każdy element: Metrics (jakie wymierne korzyści chce klient), Economic Buyer (kto kontroluje budżet), Decision Criteria (formalne kryteria wyboru), Decision Process (jak wygląda zatwierdzanie zakupu), Identify Pain (główny bolesny problem), Champion (czy mam wewnętrznego sojusznika).\n\nWypisz, których elementów MEDDIC brakuje, i zaproponuj pytania, które pomogą je uzupełnić na następnej rozmowie.",
+        en:"Analyze the meeting notes/transcript below using the MEDDIC framework.\n\nNotes: [PASTE CONTENT]\n\nAssess each element: Metrics (what measurable benefits the customer wants), Economic Buyer (who controls the budget), Decision Criteria (formal selection criteria), Decision Process (how purchase approval looks), Identify Pain (the main painful problem), Champion (do I have an internal ally).\n\nList which MEDDIC elements are missing and propose questions that will help fill them in at the next meeting."
+      }
     },
     {
-      id:12, tag:"12", title:"Value Proposition Canvas", q:"Pitch sprzedażowy / prezentacja oferty",
-      when:"Budujesz pitch dopasowany do konkretnej osoby decyzyjnej (decydent / użytkownik / doradca) — ten sam produkt, inny argument.",
-      breakdown:[
-        ["J","Customer Jobs","co klient stara się osiągnąć"],
-        ["P","Pains","co go frustruje, jakie ryzyko widzi"],
-        ["G","Gains","czego realnie pragnie"],
-        ["PR","Pain Relievers","jak nasz produkt usuwa te bóle"],
-        ["GC","Gain Creators","jak dostarczamy dodatkową wartość"]
-      ],
-      prompt:"Pomóż mi zbudować pitch sprzedażowy metodą Value Proposition Canvas.\n\nRozmówca: [OPIS / ROLA W PROCESIE DECYZYJNYM — decydent / użytkownik / doradca]\nProdukt: [PRODUKT]\n\nNajpierw wypełnij profil klienta: Customer Jobs (co stara się osiągnąć), Pains (co go frustruje), Gains (czego realnie pragnie).\nPotem zmapuj naszą ofertę: Pain Relievers (jak usuwamy bóle), Gain Creators (jak dostarczamy dodatkową wartość).\n\nNa tej podstawie napisz dwa warianty pitchu: 30-sekundowy elevator pitch i 2-minutową wersję na spotkanie."
+      id:12, tag:"12",
+      title:{ pl:"Value Proposition Canvas", en:"Value Proposition Canvas" },
+      q:{ pl:"Pitch sprzedażowy / prezentacja oferty", en:"Sales pitch / offer presentation" },
+      when:{
+        pl:"Budujesz pitch dopasowany do konkretnej osoby decyzyjnej (decydent / użytkownik / doradca) — ten sam produkt, inny argument.",
+        en:"You're building a pitch tailored to a specific decision-maker (decider / user / advisor) — same product, different argument."
+      },
+      breakdown:{
+        pl:[["J","Customer Jobs","co klient stara się osiągnąć"],["P","Pains","co go frustruje, jakie ryzyko widzi"],["G","Gains","czego realnie pragnie"],["PR","Pain Relievers","jak nasz produkt usuwa te bóle"],["GC","Gain Creators","jak dostarczamy dodatkową wartość"]],
+        en:[["J","Customer Jobs","what the customer is trying to achieve"],["P","Pains","what frustrates them, what risk they see"],["G","Gains","what they actually want"],["PR","Pain Relievers","how our product removes those pains"],["GC","Gain Creators","how we deliver extra value"]]
+      },
+      prompt:{
+        pl:"Pomóż mi zbudować pitch sprzedażowy metodą Value Proposition Canvas.\n\nRozmówca: [OPIS / ROLA W PROCESIE DECYZYJNYM — decydent / użytkownik / doradca]\nProdukt: [PRODUKT]\n\nNajpierw wypełnij profil klienta: Customer Jobs (co stara się osiągnąć), Pains (co go frustruje), Gains (czego realnie pragnie).\nPotem zmapuj naszą ofertę: Pain Relievers (jak usuwamy bóle), Gain Creators (jak dostarczamy dodatkową wartość).\n\nNa tej podstawie napisz dwa warianty pitchu: 30-sekundowy elevator pitch i 2-minutową wersję na spotkanie.",
+        en:"Help me build a sales pitch using the Value Proposition Canvas method.\n\nCounterpart: [DESCRIPTION / ROLE IN DECISION PROCESS — decider / user / advisor]\nProduct: [PRODUCT]\n\nFirst, fill in the customer profile: Customer Jobs (what they're trying to achieve), Pains (what frustrates them), Gains (what they actually want).\nThen map our offer: Pain Relievers (how we remove those pains), Gain Creators (how we deliver extra value).\n\nOn that basis, write two pitch variants: a 30-second elevator pitch and a 2-minute version for a meeting."
+      }
     },
     {
-      id:13, tag:"13", title:"SPIN Selling", q:"Rozmowa sprzedażowa / trening pytań",
-      when:"Przygotowujesz się do rozmowy sprzedażowej albo chcesz potrenować zadawanie pytań przed realnym spotkaniem.",
-      breakdown:[
-        ["S","Situation","pytania o aktualną sytuację klienta"],
-        ["P","Problem","pytania odkrywające problem"],
-        ["I","Implication","pytania o konsekwencje problemu"],
-        ["N","Need-payoff","pytania o wartość rozwiązania"]
-      ],
-      prompt:"Wciel się w rolę potencjalnego klienta: [OPIS KLIENTA/FIRMY]. Ja będę handlowcem prowadzącym rozmowę metodą SPIN Selling.\n\nPozwól mi zadawać Ci pytania w czterech kategoriach: Situation (sytuacja), Problem, Implication (konsekwencje problemu), Need-payoff (wartość rozwiązania). Odpowiadaj realistycznie, czasem niechętnie, czasem z obiekcjami.\n\nPo rozmowie oceń moje pytania — które były zbyt ogólne, a które realnie doprowadziły mnie do samodzielnego odkrycia wartości oferty."
+      id:13, tag:"13",
+      title:{ pl:"SPIN Selling", en:"SPIN Selling" },
+      q:{ pl:"Rozmowa sprzedażowa / trening pytań", en:"Sales conversation / question practice" },
+      when:{
+        pl:"Przygotowujesz się do rozmowy sprzedażowej albo chcesz potrenować zadawanie pytań przed realnym spotkaniem.",
+        en:"You're preparing for a sales conversation or want to practice asking questions before the real meeting."
+      },
+      breakdown:{
+        pl:[["S","Situation","pytania o aktualną sytuację klienta"],["P","Problem","pytania odkrywające problem"],["I","Implication","pytania o konsekwencje problemu"],["N","Need-payoff","pytania o wartość rozwiązania"]],
+        en:[["S","Situation","questions about the customer's current situation"],["P","Problem","questions that surface the problem"],["I","Implication","questions about the consequences of the problem"],["N","Need-payoff","questions about the value of the solution"]]
+      },
+      prompt:{
+        pl:"Wciel się w rolę potencjalnego klienta: [OPIS KLIENTA/FIRMY]. Ja będę handlowcem prowadzącym rozmowę metodą SPIN Selling.\n\nPozwól mi zadawać Ci pytania w czterech kategoriach: Situation (sytuacja), Problem, Implication (konsekwencje problemu), Need-payoff (wartość rozwiązania). Odpowiadaj realistycznie, czasem niechętnie, czasem z obiekcjami.\n\nPo rozmowie oceń moje pytania — które były zbyt ogólne, a które realnie doprowadziły mnie do samodzielnego odkrycia wartości oferty.",
+        en:"Play the role of a prospective customer: [CUSTOMER/COMPANY DESCRIPTION]. I'll be the sales rep running the conversation using SPIN Selling.\n\nLet me ask you questions in four categories: Situation, Problem, Implication (consequences of the problem), Need-payoff (value of the solution). Respond realistically — sometimes reluctantly, sometimes with objections.\n\nAfter the conversation, assess my questions — which were too generic and which actually led me to discover the value of the offer on my own."
+      }
     },
     {
-      id:14, tag:"14", title:"LAER", q:"Obsługa obiekcji klienta",
-      when:"Klient zgłasza zastrzeżenie/obiekcję, a Ty nie chcesz wchodzić w spór ani odpowiadać zbyt szybko.",
-      breakdown:[
-        ["L","Listen","pozwól klientowi dokończyć, nie przerywaj"],
-        ["A","Acknowledge","potwierdź, że rozumiesz jego perspektywę"],
-        ["E","Explore","zadaj pytanie pogłębiające, dotrzyj do sedna"],
-        ["R","Respond","dopiero teraz odpowiedz na realną przyczynę"]
-      ],
-      prompt:"Klient zgłosił obiekcję: [WKLEJ TREŚĆ OBIEKCJI].\n\nPomóż mi zareagować metodą LAER: (L) jak pokazać, że słuchałem do końca, (A) jak potwierdzić, że rozumiem jego perspektywę bez automatycznego zgadzania się, (E) jakie pytanie pogłębiające zadać, żeby dotrzeć do prawdziwej przyczyny obiekcji, (R) dopiero na końcu — jaką odpowiedź/argument przedstawić.\n\nNapisz to jako gotową wiadomość/skrypt rozmowy."
+      id:14, tag:"14",
+      title:{ pl:"LAER", en:"LAER" },
+      q:{ pl:"Obsługa obiekcji klienta", en:"Handling customer objections" },
+      when:{
+        pl:"Klient zgłasza zastrzeżenie/obiekcję, a Ty nie chcesz wchodzić w spór ani odpowiadać zbyt szybko.",
+        en:"The customer raises an objection and you don't want to argue or answer too fast."
+      },
+      breakdown:{
+        pl:[["L","Listen","pozwól klientowi dokończyć, nie przerywaj"],["A","Acknowledge","potwierdź, że rozumiesz jego perspektywę"],["E","Explore","zadaj pytanie pogłębiające, dotrzyj do sedna"],["R","Respond","dopiero teraz odpowiedz na realną przyczynę"]],
+        en:[["L","Listen","let the customer finish, don't interrupt"],["A","Acknowledge","confirm you understand their perspective"],["E","Explore","ask a deeper question, get to the root"],["R","Respond","only now answer the real reason"]]
+      },
+      prompt:{
+        pl:"Klient zgłosił obiekcję: [WKLEJ TREŚĆ OBIEKCJI].\n\nPomóż mi zareagować metodą LAER: (L) jak pokazać, że słuchałem do końca, (A) jak potwierdzić, że rozumiem jego perspektywę bez automatycznego zgadzania się, (E) jakie pytanie pogłębiające zadać, żeby dotrzeć do prawdziwej przyczyny obiekcji, (R) dopiero na końcu — jaką odpowiedź/argument przedstawić.\n\nNapisz to jako gotową wiadomość/skrypt rozmowy.",
+        en:"A customer raised an objection: [PASTE OBJECTION].\n\nHelp me respond using the LAER method: (L) how to show I listened all the way through, (A) how to confirm I understand their perspective without automatically agreeing, (E) what deeper question to ask to get at the real cause of the objection, (R) only at the end — what response/argument to present.\n\nWrite this as a ready-to-use message / conversation script."
+      }
     },
     {
-      id:15, tag:"15", title:"Sekwencja follow-up", q:"Follow-up po rozmowie / spotkaniu",
-      when:"Skończyłeś rozmowę i nie chcesz, żeby kontakt się rozmył bez systematycznego planu.",
-      breakdown:[
-        ["1","Dzień 1 — Recap","podziękowanie i podsumowanie ustaleń"],
-        ["2","Dzień 3 — Value Add","case study lub artykuł dla jego branży"],
-        ["3","Dzień 7 — Social Proof","przykład sukcesu podobnego klienta"],
-        ["4","Dzień 14 — Personal Touch","odniesienie do konkretnego wątku z rozmowy"],
-        ["5","Dzień 21 — Break-up","uprzejme zamknięcie wątku"]
-      ],
-      prompt:"Przygotuj 5-etapową sekwencję follow-up po rozmowie z klientem.\n\nKontekst rozmowy: [CO USTALILIŚCIE / TEMAT]\nKlient: [PERSONA/FIRMA]\n\nDzień 1 — Recap: podziękowanie + podsumowanie ustaleń + następny krok.\nDzień 3 — Value Add: case study lub artykuł istotny dla jego branży.\nDzień 7 — Social Proof: przykład sukcesu podobnego klienta.\nDzień 14 — Personal Touch: odniesienie do konkretnego wątku z rozmowy.\nDzień 21 — Break-up: uprzejme zamknięcie wątku, ostatnia szansa na reakcję.\n\nNapisz treść każdej wiadomości, krótko i konkretnie."
+      id:15, tag:"15",
+      title:{ pl:"Sekwencja follow-up", en:"Follow-up sequence" },
+      q:{ pl:"Follow-up po rozmowie / spotkaniu", en:"Follow-up after a call / meeting" },
+      when:{
+        pl:"Skończyłeś rozmowę i nie chcesz, żeby kontakt się rozmył bez systematycznego planu.",
+        en:"You've finished the conversation and don't want the contact to fade without a systematic plan."
+      },
+      breakdown:{
+        pl:[["1","Dzień 1 — Recap","podziękowanie i podsumowanie ustaleń"],["2","Dzień 3 — Value Add","case study lub artykuł dla jego branży"],["3","Dzień 7 — Social Proof","przykład sukcesu podobnego klienta"],["4","Dzień 14 — Personal Touch","odniesienie do konkretnego wątku z rozmowy"],["5","Dzień 21 — Break-up","uprzejme zamknięcie wątku"]],
+        en:[["1","Day 1 — Recap","thank-you and summary of what was agreed"],["2","Day 3 — Value Add","a case study or article for their industry"],["3","Day 7 — Social Proof","a success story from a similar customer"],["4","Day 14 — Personal Touch","reference a specific thread from the conversation"],["5","Day 21 — Break-up","polite close-out of the thread"]]
+      },
+      prompt:{
+        pl:"Przygotuj 5-etapową sekwencję follow-up po rozmowie z klientem.\n\nKontekst rozmowy: [CO USTALILIŚCIE / TEMAT]\nKlient: [PERSONA/FIRMA]\n\nDzień 1 — Recap: podziękowanie + podsumowanie ustaleń + następny krok.\nDzień 3 — Value Add: case study lub artykuł istotny dla jego branży.\nDzień 7 — Social Proof: przykład sukcesu podobnego klienta.\nDzień 14 — Personal Touch: odniesienie do konkretnego wątku z rozmowy.\nDzień 21 — Break-up: uprzejme zamknięcie wątku, ostatnia szansa na reakcję.\n\nNapisz treść każdej wiadomości, krótko i konkretnie.",
+        en:"Prepare a 5-step follow-up sequence after a customer conversation.\n\nConversation context: [WHAT YOU AGREED / TOPIC]\nCustomer: [PERSONA/COMPANY]\n\nDay 1 — Recap: thank-you + summary of what was agreed + next step.\nDay 3 — Value Add: case study or article relevant to their industry.\nDay 7 — Social Proof: a success story from a similar customer.\nDay 14 — Personal Touch: reference a specific thread from the conversation.\nDay 21 — Break-up: polite close-out, last chance for a reply.\n\nWrite the content of each message, short and concrete."
+      }
     },
     {
-      id:16, tag:"16", title:"BATNA / ZOPA", q:"Negocjacje cenowe",
-      when:"Idziesz na negocjacje i chcesz wejść przygotowany, a nie reagować instynktownie na próby zbicia ceny.",
-      breakdown:[
-        ["B","BATNA","najlepsza alternatywa, jeśli nie dojdzie do porozumienia"],
-        ["Z","ZOPA","strefa między Twoją ceną minimalną a maksimum klienta"],
-        ["A","Anchoring","pierwsza kwota w rozmowie ustawia ramy dla reszty"]
-      ],
-      prompt:"Pomóż mi przygotować się do negocjacji cenowych.\n\nSytuacja: [OPIS — co negocjujemy, z kim]\nMoja minimalna akceptowalna cena/warunki: [...]\nCo wiem o budżecie/oczekiwaniach klienta: [...]\n\nOkreśl moją BATNA (najlepsza alternatywa, jeśli nie dojdzie do porozumienia) i prawdopodobną ZOPA (strefę możliwego porozumienia między moją ceną minimalną a jego maksymalną).\n\nNastępnie wciel się w rolę klienta i przeprowadź ze mną trzy rundy symulowanych negocjacji, stosując techniki nacisku (np. porównanie z konkurencją). Po każdej rundzie oceń, czy nie zszedłem poniżej swojego minimum i czy wymieniałem ustępstwa na wartość, a nie ustępowałem za darmo."
+      id:16, tag:"16",
+      title:{ pl:"BATNA / ZOPA", en:"BATNA / ZOPA" },
+      q:{ pl:"Negocjacje cenowe", en:"Price negotiations" },
+      when:{
+        pl:"Idziesz na negocjacje i chcesz wejść przygotowany, a nie reagować instynktownie na próby zbicia ceny.",
+        en:"You're going into negotiations and want to walk in prepared, not react instinctively to price-cut attempts."
+      },
+      breakdown:{
+        pl:[["B","BATNA","najlepsza alternatywa, jeśli nie dojdzie do porozumienia"],["Z","ZOPA","strefa między Twoją ceną minimalną a maksimum klienta"],["A","Anchoring","pierwsza kwota w rozmowie ustawia ramy dla reszty"]],
+        en:[["B","BATNA","best alternative if no agreement is reached"],["Z","ZOPA","zone between your minimum and the customer's maximum"],["A","Anchoring","the first number in the conversation sets the frame for the rest"]]
+      },
+      prompt:{
+        pl:"Pomóż mi przygotować się do negocjacji cenowych.\n\nSytuacja: [OPIS — co negocjujemy, z kim]\nMoja minimalna akceptowalna cena/warunki: [...]\nCo wiem o budżecie/oczekiwaniach klienta: [...]\n\nOkreśl moją BATNA (najlepsza alternatywa, jeśli nie dojdzie do porozumienia) i prawdopodobną ZOPA (strefę możliwego porozumienia między moją ceną minimalną a jego maksymalną).\n\nNastępnie wciel się w rolę klienta i przeprowadź ze mną trzy rundy symulowanych negocjacji, stosując techniki nacisku (np. porównanie z konkurencją). Po każdej rundzie oceń, czy nie zszedłem poniżej swojego minimum i czy wymieniałem ustępstwa na wartość, a nie ustępowałem za darmo.",
+        en:"Help me prepare for a price negotiation.\n\nSituation: [DESCRIPTION — what we're negotiating, with whom]\nMy minimum acceptable price/terms: [...]\nWhat I know about the customer's budget/expectations: [...]\n\nDefine my BATNA (best alternative if no agreement is reached) and the likely ZOPA (zone of possible agreement between my minimum and their maximum).\n\nThen play the role of the customer and run three rounds of simulated negotiation with me, using pressure tactics (e.g. comparison with competitors). After each round, assess whether I went below my minimum and whether I traded concessions for value, rather than giving in for free."
+      }
     }
   ];
 
-  var TIP = "jeśli pierwsza odpowiedź jest zbyt ogólna, dopisz na końcu promptu: „Zanim odpowiesz, zadaj mi pytania, które pomogą Ci to zrobić lepiej.” To wymusza dopytanie, zamiast zgadywania.";
+  // ============== STATE ==============
+  var STORE_LANG = 'promptbook.lang';
+  var activeLang = 'pl';
+  try {
+    var saved = window.localStorage.getItem(STORE_LANG);
+    if (saved === 'pl' || saved === 'en') activeLang = saved;
+  } catch(e){}
 
-  // ============== STATE + HELPERS ==============
   var activeMode = 'content';
 
   function activeCards(){
@@ -644,32 +776,60 @@
     return null;
   }
 
-  // ============== RENDER ==============
+  function S(key){ return STRINGS[activeLang][key]; }
+
+  // ============== ELEMENTS ==============
   var grid = document.getElementById('cardGrid');
   var screenGrid = document.getElementById('screen-grid');
   var screenResult = document.getElementById('screen-result');
   var backBtn = document.getElementById('backBtn');
+  var headlineEl = document.getElementById('headline');
+  var subEl = document.getElementById('sub');
+  var promptLabelEl = document.getElementById('promptLabel');
+  var tipLabelEl = document.getElementById('tipLabel');
+  var footerEl = document.getElementById('footer');
+  var copyBtnGlobal = document.getElementById('copyBtn');
+  var langSelect = document.getElementById('langSelect');
 
+  // ============== RENDER ==============
   function renderGrid(){
     grid.innerHTML = '';
     activeCards().forEach(function(c){
       var btn = document.createElement('button');
       btn.className = 'card';
-      btn.setAttribute('aria-label', c.title + ' — ' + c.q);
+      btn.setAttribute('aria-label', c.title[activeLang] + ' — ' + c.q[activeLang]);
       btn.innerHTML =
         '<div class="card-tag mono">' + c.tag + '</div>' +
-        '<div class="card-title">' + c.title + '</div>' +
-        '<div class="card-q">' + c.q + '</div>';
+        '<div class="card-title">' + c.title[activeLang] + '</div>' +
+        '<div class="card-q">' + c.q[activeLang] + '</div>';
       btn.addEventListener('click', function(){ showResult(c.id); });
       grid.appendChild(btn);
     });
   }
 
+  function applyStaticStrings(){
+    document.documentElement.lang = activeLang;
+    document.title = S('title');
+    headlineEl.textContent = S('headline');
+    subEl.textContent = S('sub');
+    backBtn.textContent = S('back');
+    promptLabelEl.textContent = S('promptLabel');
+    tipLabelEl.textContent = S('tipLabel');
+    footerEl.innerHTML = S('footer');
+    // mode buttons
+    document.querySelectorAll('.mode-btn').forEach(function(b){
+      var key = b.getAttribute('data-i18n');
+      if (key) b.textContent = S(key);
+    });
+    // reset copy button state text
+    copyBtnGlobal.textContent = S('copyDefault');
+    copyBtnGlobal.removeAttribute('data-copied');
+  }
+
   function setMode(mode){
     if (mode !== 'content' && mode !== 'sales') return;
     activeMode = mode;
-    var btns = document.querySelectorAll('.mode-btn');
-    btns.forEach(function(b){
+    document.querySelectorAll('.mode-btn').forEach(function(b){
       var on = b.getAttribute('data-mode') === mode;
       b.setAttribute('data-active', on ? 'true' : 'false');
       b.setAttribute('aria-selected', on ? 'true' : 'false');
@@ -680,24 +840,48 @@
     screenGrid.scrollIntoView({behavior:'smooth', block:'start'});
   }
 
+  function setLang(lang){
+    if (lang !== 'pl' && lang !== 'en') return;
+    activeLang = lang;
+    try { window.localStorage.setItem(STORE_LANG, lang); } catch(e){}
+    if (langSelect) langSelect.value = lang;
+    applyStaticStrings();
+    // if the result screen is open, rerender it; otherwise just rerender grid
+    if (!screenResult.hidden){
+      var currentId = parseInt(document.getElementById('resTag').dataset.cardId, 10);
+      if (!isNaN(currentId)) {
+        showResult(currentId);
+        return;
+      }
+    }
+    renderGrid();
+  }
+
   document.querySelectorAll('.mode-btn').forEach(function(b){
     b.addEventListener('click', function(){
       setMode(b.getAttribute('data-mode'));
     });
   });
 
-  renderGrid();
+  if (langSelect){
+    langSelect.value = activeLang;
+    langSelect.addEventListener('change', function(){
+      setLang(langSelect.value);
+    });
+  }
 
   function showResult(id){
     var c = getCardById(id);
     if (!c) return;
-    document.getElementById('resTag').textContent = c.tag;
-    document.getElementById('resTitle').textContent = c.title;
-    document.getElementById('resWhen').textContent = c.when;
+    var resTag = document.getElementById('resTag');
+    resTag.textContent = c.tag;
+    resTag.dataset.cardId = String(c.id);
+    document.getElementById('resTitle').textContent = c.title[activeLang];
+    document.getElementById('resWhen').textContent = c.when[activeLang];
 
     var bd = document.getElementById('resBreakdown');
     bd.innerHTML = '';
-    c.breakdown.forEach(function(row){
+    c.breakdown[activeLang].forEach(function(row){
       var div = document.createElement('div');
       div.className = 'b-row';
       div.innerHTML = '<span class="b-letter mono">' + row[0] + '</span>' +
@@ -705,13 +889,13 @@
       bd.appendChild(div);
     });
 
-    document.getElementById('resPrompt').textContent = c.prompt;
-    document.getElementById('tipText').textContent = TIP;
+    document.getElementById('resPrompt').textContent = c.prompt[activeLang];
+    document.getElementById('tipText').textContent = S('tip');
 
     var copyBtn = document.getElementById('copyBtn');
-    copyBtn.textContent = 'Kopiuj prompt';
+    copyBtn.textContent = S('copyDefault');
     copyBtn.removeAttribute('data-copied');
-    copyBtn.onclick = function(){ copyPrompt(c.prompt, copyBtn); };
+    copyBtn.onclick = function(){ copyPrompt(c.prompt[activeLang], copyBtn); };
 
     screenGrid.hidden = true;
     screenResult.hidden = false;
@@ -727,10 +911,10 @@
 
   function copyPrompt(text, btn){
     function done(ok){
-      btn.textContent = ok ? 'Skopiowano ✓' : 'Nie udało się — zaznacz ręcznie';
+      btn.textContent = ok ? S('copyDone') : S('copyFail');
       btn.setAttribute('data-copied', ok ? 'true' : 'false');
       setTimeout(function(){
-        btn.textContent = 'Kopiuj prompt';
+        btn.textContent = S('copyDefault');
         btn.removeAttribute('data-copied');
       }, 1700);
     }
@@ -753,6 +937,10 @@
       }catch(e){ done(false); }
     }
   }
+
+  // ============== INIT ==============
+  applyStaticStrings();
+  renderGrid();
 
 })();
 </script>
