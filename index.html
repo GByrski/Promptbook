@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Promptbook — Co dziś piszesz?</title>
+<meta name="description" content="Wybierz, co piszesz — dostaniesz framework i gotowy prompt do AI. Promptbook na bazie kursu Umiejętności Jutra AI 3.0.">
+<meta name="theme-color" content="#1B1F2A">
+
+<!-- favicon — zamień ścieżki na absolutne po wdrożeniu na domenę, jeśli przenosisz pliki -->
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+
+<!-- Open Graph / LinkedIn / Facebook -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="Promptbook — Co dziś piszesz?">
+<meta property="og:description" content="Wybierz, co piszesz — dostaniesz framework copywriterski lub sprzedażowy i gotowy prompt do AI. Na bazie kursu Umiejętności Jutra AI 3.0 (Google × SGH).">
+<meta property="og:image" content="og-image.png">
+<meta property="og:url" content="https://gbyrski.github.io/Promptbook/">
+<meta property="og:locale" content="pl_PL">
+
+<!-- Twitter / X Card -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Promptbook — Co dziś piszesz?">
+<meta name="twitter:description" content="Wybierz, co piszesz — dostaniesz framework i gotowy prompt do AI.">
+<meta name="twitter:image" content="og-image.png">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Work+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* ============== CONFIG — zmień przed publikacją ============== */
+  :root{
+    --ink:        #1B1F2A;   /* tło, ciemny atramentowy granat */
+    --ink-2:      #242A38;   /* tło kart / paneli na ciemnym */
+    --paper:      #F4EFE3;   /* karty katalogowe — ciepły kremowy papier */
+    --paper-dim:  #E9E1CF;   /* drugorzędne powierzchnie na papierze */
+    --ink-soft:   #5B5347;   /* tekst na papierze, ciepły szaro-brąz */
+    --ink-soft-2: #8B8270;
+    --amber:      #C9882E;   /* główny akcent — mosiądz */
+    --amber-deep: #9C661E;
+    --teal:       #3E6B66;   /* drugi akcent — mode "Sprzedaż" */
+    --cream:      #F4EFE3;
+    --rule:       rgba(244,239,227,0.14);
+    --shadow:     rgba(0,0,0,0.35);
+    --r-card: 10px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--ink);
+    color:var(--cream);
+    font-family:'Work Sans', system-ui, sans-serif;
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+  }
+  .mono{font-family:'IBM Plex Mono', ui-monospace, Menlo, Consolas, monospace;}
+  .display{font-family:'Fraunces', Georgia, serif;}
+
+  a, button{font-family:inherit;}
+  button{cursor:pointer;}
+
+  .wrap{
+    max-width:1080px;
+    margin:0 auto;
+    padding: 28px 24px 60px;
+  }
+
+  /* ---------- topbar ---------- */
+  .topbar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:16px;
+    flex-wrap:wrap;
+    padding-bottom: 28px;
+    border-bottom: 1px solid var(--rule);
+    margin-bottom: 40px;
+  }
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:0.72rem;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color: var(--amber);
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .eyebrow .dim{ color: var(--ink-soft-2); }
+
+  /* ---------- mode toggle (Content / Sprzedaż) ---------- */
+  .mode-toggle{
+    display:inline-flex;
+    gap:0;
+    border:1px solid var(--rule);
+    border-radius:999px;
+    padding:3px;
+    background:rgba(0,0,0,0.18);
+  }
+  .mode-btn{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:0.68rem;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color: var(--ink-soft-2);
+    background:transparent;
+    border:1px solid transparent;
+    padding:6px 14px;
+    border-radius:999px;
+    cursor:pointer;
+    transition:background .15s ease, color .15s ease, border-color .15s ease;
+  }
+  .mode-btn:focus-visible{ outline:2px solid var(--amber); outline-offset:2px; }
+  .mode-btn[data-active="true"][data-mode="content"]{
+    background: rgba(201,136,46,0.18);
+    color: var(--amber);
+    border-color: rgba(201,136,46,0.55);
+  }
+  .mode-btn[data-active="true"][data-mode="sales"]{
+    background: rgba(62,107,102,0.18);
+    color: var(--teal);
+    border-color: rgba(62,107,102,0.55);
+  }
+
+  /* ---------- screens ---------- */
+  .screen[hidden]{display:none;}
+
+  .headline{
+    font-family:'Fraunces', Georgia, serif;
+    font-weight:600;
+    font-size: clamp(1.9rem, 4.6vw, 3rem);
+    line-height:1.08;
+    margin: 0 0 10px 0;
+    letter-spacing:-0.01em;
+  }
+  .sub{
+    color: #C9C2AE;
+    font-size: 1.02rem;
+    line-height:1.5;
+    max-width: 540px;
+    margin: 0 0 36px 0;
+  }
+
+  /* ---------- card grid ---------- */
+  .grid{
+    display:grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 16px;
+  }
+
+  .card{
+    position:relative;
+    background: var(--paper);
+    color: var(--ink-soft);
+    border:none;
+    border-radius: var(--r-card);
+    padding: 18px 16px 16px;
+    text-align:left;
+    min-height: 140px;
+    display:flex;
+    flex-direction:column;
+    justify-content:space-between;
+    box-shadow:
+      0 1px 0 rgba(255,255,255,0.5) inset,
+      3px 4px 0 rgba(0,0,0,0.18),
+      6px 8px 14px rgba(0,0,0,0.25);
+    transform: translateY(0);
+    transition: transform .15s ease, box-shadow .15s ease;
+  }
+  .card:hover, .card:focus-visible{
+    transform: translateY(-3px);
+    box-shadow:
+      0 1px 0 rgba(255,255,255,0.5) inset,
+      3px 6px 0 rgba(0,0,0,0.2),
+      8px 14px 20px rgba(0,0,0,0.3);
+  }
+  .card:focus-visible{
+    outline: 2px solid var(--amber);
+    outline-offset: 3px;
+  }
+  .card:active{ transform: translateY(-1px); }
+
+  /* punch holes — card-catalog detail */
+  .card::before{
+    content:"";
+    position:absolute;
+    top:14px; left:10px;
+    width:6px; height:6px;
+    border-radius:50%;
+    background: var(--ink);
+    box-shadow: 0 18px 0 var(--ink);
+    opacity:0.55;
+  }
+
+  .card-tag{
+    font-family:'IBM Plex Mono', monospace;
+    font-weight:600;
+    font-size:0.78rem;
+    letter-spacing:0.06em;
+    color: var(--amber-deep);
+    padding-left: 18px;
+  }
+  .card-title{
+    font-family:'Fraunces', Georgia, serif;
+    font-weight:600;
+    font-size:1.18rem;
+    line-height:1.2;
+    margin: 10px 0 4px;
+    padding-left: 18px;
+    color:#27241D;
+  }
+  .card-q{
+    font-size:0.86rem;
+    line-height:1.35;
+    color: var(--ink-soft-2);
+    padding-left: 18px;
+  }
+
+  /* ---------- result screen ---------- */
+  .back{
+    background:none;
+    border:none;
+    color:#C9C2AE;
+    font-size:0.92rem;
+    padding: 6px 0;
+    margin-bottom: 22px;
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+  }
+  .back:hover{ color: var(--amber); }
+  .back:focus-visible{ outline:2px solid var(--amber); outline-offset:3px; }
+
+  .result-card{
+    background: var(--paper);
+    color:#27241D;
+    border-radius: 14px;
+    padding: 32px 28px 28px;
+    box-shadow: 8px 14px 28px rgba(0,0,0,0.32);
+    position:relative;
+  }
+  .result-card::before{
+    content:"";
+    position:absolute;
+    top:24px; left:14px;
+    width:7px; height:7px;
+    border-radius:50%;
+    background: var(--ink);
+    box-shadow: 0 24px 0 var(--ink), 0 48px 0 var(--ink);
+    opacity:0.5;
+  }
+  .result-head{
+    display:flex;
+    align-items:baseline;
+    gap:14px;
+    padding-left: 24px;
+    flex-wrap:wrap;
+  }
+  .result-tag{
+    font-family:'IBM Plex Mono', monospace;
+    font-weight:600;
+    font-size:0.85rem;
+    color: var(--amber-deep);
+    border:1px solid rgba(156,102,30,0.4);
+    border-radius:6px;
+    padding:3px 8px;
+  }
+  .result-title{
+    font-family:'Fraunces', Georgia, serif;
+    font-weight:700;
+    font-size: clamp(1.6rem, 3.4vw, 2.2rem);
+    margin:0;
+  }
+  .result-when{
+    padding-left:24px;
+    margin: 10px 0 24px;
+    color:#5B5347;
+    font-size:1rem;
+    line-height:1.5;
+    max-width:620px;
+  }
+
+  .breakdown{
+    padding-left:24px;
+    margin-bottom: 26px;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+  .b-row{
+    display:flex;
+    gap:14px;
+    align-items:flex-start;
+  }
+  .b-letter{
+    font-family:'IBM Plex Mono', monospace;
+    font-weight:600;
+    font-size:0.85rem;
+    background: var(--ink);
+    color: var(--cream);
+    width:26px; height:26px;
+    border-radius:6px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex-shrink:0;
+  }
+  .b-text{ font-size:0.95rem; line-height:1.4; padding-top:2px; }
+  .b-text strong{ color:#27241D; }
+
+  .prompt-block{
+    padding-left:24px;
+    margin-bottom: 22px;
+  }
+  .prompt-label{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:0.7rem;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    color: var(--ink-soft-2);
+    margin-bottom:8px;
+  }
+  pre.prompt-text{
+    background: var(--ink);
+    color: #E9E1CF;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:0.86rem;
+    line-height:1.65;
+    padding: 18px 18px;
+    border-radius: 10px;
+    white-space: pre-wrap;
+    word-break: break-word;
+    margin:0 0 14px;
+    max-height: 360px;
+    overflow-y:auto;
+  }
+  .copy-btn{
+    background: var(--amber);
+    color: var(--ink);
+    border:none;
+    font-weight:600;
+    font-size:0.92rem;
+    padding: 11px 20px;
+    border-radius: 8px;
+    transition: background .15s ease;
+  }
+  .copy-btn:hover{ background: var(--amber-deep); color:var(--cream); }
+  .copy-btn:focus-visible{ outline:2px solid var(--ink); outline-offset:2px; }
+  .copy-btn[data-copied="true"]{ background:#3E6B66; color:var(--cream); }
+
+  .tip{
+    padding-left:24px;
+    font-size:0.92rem;
+    color:#5B5347;
+    line-height:1.5;
+    border-top: 1px dashed rgba(91,83,71,0.3);
+    padding-top: 18px;
+  }
+  .tip b{ color:#27241D; }
+
+  /* ---------- footer ---------- */
+  .footer{
+    margin-top: 56px;
+    padding-top: 22px;
+    border-top: 1px solid var(--rule);
+    font-size:0.82rem;
+    color:#8B8270;
+    line-height:1.6;
+  }
+  .footer a{ color:#C9882E; text-decoration:none; }
+  .footer a:hover{ text-decoration:underline; }
+
+  @media (max-width:560px){
+    .wrap{ padding: 20px 16px 48px; }
+    .grid{ grid-template-columns: repeat(2, 1fr); gap:12px; }
+    .result-card{ padding: 26px 18px 22px; }
+    .result-head, .result-when, .breakdown, .prompt-block, .tip{ padding-left:0; }
+    .result-card::before{ display:none; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ transition:none !important; animation:none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <div class="eyebrow">Promptbook <span class="dim">·</span> Umiejętności Jutra AI 3.0</div>
+    <div class="mode-toggle" role="tablist" aria-label="Tryb">
+      <button class="mode-btn" type="button" role="tab" data-mode="content" data-active="true" aria-selected="true">Content</button>
+      <button class="mode-btn" type="button" role="tab" data-mode="sales" data-active="false" aria-selected="false">Sprzedaż</button>
+    </div>
+  </div>
+
+  <section id="screen-grid" class="screen">
+    <h1 class="headline">Co dziś piszesz?</h1>
+    <p class="sub">Wybierz kartę. Dostajesz framework, jego strukturę i gotowy prompt do wklejenia w AI.</p>
+    <div class="grid" id="cardGrid"></div>
+  </section>
+
+  <section id="screen-result" class="screen" hidden aria-live="polite">
+    <button class="back" id="backBtn">← Wybierz inną kartę</button>
+    <div class="result-card">
+      <div class="result-head">
+        <span class="result-tag mono" id="resTag"></span>
+        <h2 class="result-title" id="resTitle"></h2>
+      </div>
+      <p class="result-when" id="resWhen"></p>
+      <div class="breakdown" id="resBreakdown"></div>
+      <div class="prompt-block">
+        <div class="prompt-label">Gotowy prompt — skopiuj i wklej, uzupełnij nawiasy</div>
+        <pre class="prompt-text" id="resPrompt"></pre>
+        <button class="copy-btn" id="copyBtn">Kopiuj prompt</button>
+      </div>
+      <div class="tip" id="tipBox"><b>Pro tip:</b> <span id="tipText"></span></div>
+    </div>
+  </section>
+
+  <div class="footer">
+    Promptbook stworzony po kursie <strong>Umiejętności Jutra AI 3.0</strong> (Google × SGH).<br>
+    Frameworki copywriterskie: <strong>Paweł Tkaczyk</strong>. To narzędzie nie jest oficjalnym materiałem programu — to fanowski skrót do najczęściej używanych modeli z modułów pisania treści i sprzedaży.
+  </div>
+
+</div>
+
+<script>
+(function(){
+
+  // ============== DANE — frameworki Content/Copy ==============
+  var CARDS_CONTENT = [
+    {
+      id:0, tag:"00", title:"Persona i insight", q:"Nie znam dobrze mojego klienta",
+      when:"Zacznij tutaj, jeśli jeszcze nie masz dobrze opisanego odbiorcy. Każda inna karta działa lepiej, gdy to już masz.",
+      breakdown:[
+        ["K","Kto","tożsamość odbiorcy"],
+        ["C","Co","jego cel — co stara się osiągnąć"],
+        ["G","Gdzie","kontekst i kanał, w którym go spotykasz"],
+        ["J","Jak","konkretna sytuacja użycia produktu"],
+        ["D","Dlaczego","głębsza motywacja — insight"]
+      ],
+      prompt:"Pomóż mi zbudować personę i insight konsumencki dla: [PRODUKT / USŁUGA].\n\nZanim zaczniesz, zadaj mi po jednym pytaniu na temat: Kto (tożsamość odbiorcy), Co (jaki cel chce osiągnąć), Gdzie (w jakim kontekście/kanale go spotykam), Jak (konkretna sytuacja użycia), Dlaczego (jego głębsza motywacja). Czekaj na moją odpowiedź po każdym pytaniu.\n\nNa podstawie odpowiedzi przygotuj:\n1. Krótki profil persony (imię, 2-3 lęki, 2-3 marzenia, jeden codzienny rytuał).\n2. Insight w strukturze: Chcę… / Ale… / Ponieważ… — jedna nieoczywista prawda o tym kliencie."
+    },
+    {
+      id:1, tag:"01", title:"SPICE", q:"Tekst na stronę WWW",
+      when:"Budujesz lub przepisujesz stronę, landing page albo całą sekcję oferty.",
+      breakdown:[
+        ["S","Sections","jakie sekcje ma mieć strona"],
+        ["P","Prompt variables","kluczowe dane o ofercie"],
+        ["I","Instructions","wytyczne stylistyczne"],
+        ["C","Context","kontekst marki i rynku"],
+        ["E","Examples","wzorce stylu / przykłady"]
+      ],
+      prompt:"Chcę przygotować tekst na [NAZWA STRONY / SEKCJI] według frameworku SPICE.\n\nZanim zaczniesz pisać, przeprowadź ze mną krótki wywiad — zadawaj pytania jedno po drugim:\n(S) Sections — jakie sekcje ma zawierać ta strona?\n(P) Prompt variables — jakie konkretne dane o ofercie muszę Ci podać?\n(I) Instructions — jakich zasad stylistycznych mam się trzymać?\n(C) Context — co powinieneś wiedzieć o marce i rynku?\n(E) Examples — czy mam jakiś wzorzec stylu do pokazania?\n\nGdy uznasz, że masz wystarczająco informacji, napisz kompletny tekst strony podzielony na sekcje, gotowy do wdrożenia."
+    },
+    {
+      id:2, tag:"02", title:"PAS", q:"Reklama / krótkie hasło",
+      when:"Krótkie formy z limitem znaków: Google Ads, baner, slogan, nagłówek.",
+      breakdown:[
+        ["P","Problem","ból persony w jednym zdaniu"],
+        ["A","Agitate","pogłębienie problemu, konsekwencje"],
+        ["S","Solve","produkt jako rozwiązanie"]
+      ],
+      prompt:"Piszemy w modelu PAS (Problem – Agitate – Solve).\n\nProdukt/usługa: [PRODUKT]\nPersona: [PERSONA]\nLimit znaków: [np. nagłówek 30 znaków, opis 90 znaków]\n\n(P) Nazwij ból persony w jednym mocnym zdaniu.\n(A) Pogłęb ten problem — pokaż konsekwencje, jeśli nic się nie zmieni.\n(S) Zaprezentuj [PRODUKT] jako rozwiązanie.\n\nWygeneruj 5 wariantów nagłówka i 3 warianty opisu, różniące się natężeniem „zaognienia” problemu — do testów A/B."
+    },
+    {
+      id:3, tag:"03", title:"FAB", q:"Opis produktu",
+      when:"Karta produktu w e-commerce albo dowolny opis, który ma przekonać do zakupu.",
+      breakdown:[
+        ["F","Features","fakty, parametry produktu"],
+        ["A","Advantages","co ta cecha realnie robi"],
+        ["B","Benefits","co z tego ma klient"]
+      ],
+      prompt:"Pomóż mi napisać opis produktu w modelu FAB.\n\nProdukt: [PRODUKT]\nPersona: [PERSONA]\n\nDla każdej cechy produktu rozpisz: (F) cechę/fakt, (A) co ta cecha realnie robi, (B) jaki problem persony to rozwiązuje.\n\nNastępnie złóż to w jeden płynny opis: zacznij od emocjonalnego wstępu odwołującego się do obawy lub potrzeby persony, w środku rozwiń korzyści, zakończ jasnym wezwaniem do działania."
+    },
+    {
+      id:4, tag:"04", title:"FFAB — macierz treści", q:"Plan postów na miesiąc",
+      when:"Potrzebujesz dużo tematów z jednego produktu — content plan, kalendarz postów.",
+      breakdown:[
+        ["F→A→B","Punkt wyjścia","ten sam model FAB co w karcie 03"],
+        ["E","Edukacyjnie","temat tłumaczący „jak to działa”"],
+        ["E","Ekspercko","porównania, analiza, dane"],
+        ["L","Lifestylowo","jak produkt wpisuje się w codzienność"]
+      ],
+      prompt:"Mam produkt: [PRODUKT] i jego model FAB:\nCechy: [...]\nZalety: [...]\nKorzyści: [...]\n\nStwórz macierz treści: dla każdej korzyści zaproponuj po 3 tematy w trzech rejestrach — edukacyjnym, eksperckim i lifestylowym.\n\nPodaj wynik w tabeli: Korzyść | Temat edukacyjny | Temat ekspercki | Temat lifestylowy.\nCel: [LICZBA] tematów na [OKRES, np. miesiąc]."
+    },
+    {
+      id:5, tag:"05", title:"AIDA", q:"Pojedynczy post / artykuł",
+      when:"Ogólny tekst marketingowy — post, artykuł, dłuższy copy, gdzie liczy się cała droga od uwagi do akcji.",
+      breakdown:[
+        ["A","Attract","przyciągnięcie uwagi"],
+        ["I","Interest","pokazanie zrozumienia problemu"],
+        ["D","Desire","budowanie chęci przez korzyści"],
+        ["A","Action","jasne wezwanie do działania"]
+      ],
+      prompt:"Napisz [TYP TEKSTU, np. post na LinkedIn] według modelu AIDA.\n\nPersona: [PERSONA]\nOferta: [OFERTA]\n\n(Attract) Zacznij intrygującym nagłówkiem lub pytaniem.\n(Interest) Pokaż, że rozumiesz problem persony.\n(Desire) Zbuduj chęć posiadania rozwiązania — przez korzyści, nie cechy.\n(Action) Zakończ jasnym wezwaniem do działania: [KONKRETNA AKCJA].\n\nTon: [TON]. Długość: [LIMIT]."
+    },
+    {
+      id:6, tag:"06", title:"Storytelling — biograf", q:"Strona „O nas”",
+      when:"Strona „O nas” albo dowolna historia marki, która ma budować więź, nie listę osiągnięć.",
+      breakdown:[
+        ["1","Rola","AI jako biograf, nie autor z głowy"],
+        ["2","Wywiad","pytania o moment zapalny, jedno po drugim"],
+        ["3","Detale","zmysłowe obrazy zamiast frazesów"],
+        ["4","Tekst","finalna wersja po wywiadzie"]
+      ],
+      prompt:"Wciel się w rolę doświadczonego biografa. Twoim zadaniem jest napisać moją stronę „O nas” techniką storytellingu.\n\nZanim zaczniesz pisać, przeprowadź ze mną wywiad — zadawaj pytania jedno po drugim. Dopytuj o moment zapalny: co widziałem/widziałam, co czułem/czułam, dlaczego uznałem/uznałam dotychczasowy stan rzeczy za nie do przyjęcia. Pytaj, aż uznasz, że masz wystarczająco zmysłowych detali.\n\nDopiero potem napisz finalny tekst strony „O nas” — zacznij od konkretnej sceny, nie od ogólnego hasła, a zakończ naturalnym przejściem do tego, co robimy teraz."
+    },
+    {
+      id:7, tag:"07", title:"Archetypy i redakcja", q:"Mam tekst, trzeba go odświeżyć",
+      when:"Masz już gotowy tekst, ale brzmi sztywno albo bez charakteru.",
+      breakdown:[
+        ["B","Buntownik","prowokacyjny, łamiący zasady"],
+        ["O","Opiekun","empatyczny, wspierający"],
+        ["M","Mędrzec","fakty, logika, autorytet"]
+      ],
+      prompt:"Przejrzyj poniższy tekst i zredaguj go tak, jakby napisał go archetyp: [BUNTOWNIK / OPIEKUN / MĘDRZEC / INNY].\n\nZachowaj sens i fakty. Zmień ton, rytm zdań i słownictwo, żeby brzmiało spójnie z tym archetypem.\n\nNa końcu wskaż 3 miejsca, w których oryginalny tekst był najbardziej generyczny, i wyjaśnij, co zmieniłeś.\n\nTekst:\n[WKLEJ TEKST]"
+    },
+    {
+      id:8, tag:"08", title:"Kwiat Lotosu", q:"Blokada, potrzebuję dużo pomysłów",
+      when:"Czysta kartka. Potrzebujesz dziesiątek pomysłów z jednego tematu.",
+      breakdown:[
+        ["1","Rdzeń","jeden główny temat w centrum"],
+        ["8","Płatki","8 kluczowych obszarów wokół niego"],
+        ["64","Rozwinięcie","każdy płatek → 8 nowych, konkretnych pomysłów"]
+      ],
+      prompt:"Zastosuj technikę Kwiatu Lotosu dla tematu: [TEMAT].\n\nKrok 1: Zaproponuj 8 kluczowych obszarów/podtematów wokół tego tematu.\nKrok 2: Dla każdego z 8 obszarów zaproponuj kolejnych 8 konkretnych, gotowych do wdrożenia pomysłów (łącznie 64).\n\nNie ograniczaj się do najbardziej oczywistych skojarzeń — szukaj nieoczywistych, ale sensownych połączeń."
+    },
+    {
+      id:9, tag:"09", title:"DELTA", q:"Nie wiem, jak zbudować prompt",
+      when:"Masz cel, ale nie wiesz, jak go dobrze opisać AI.",
+      breakdown:[
+        ["D","Describe","co właściwie tworzysz"],
+        ["E","Example","przykład / wzorzec stylu"],
+        ["L","Limitations","czego AI ma unikać"],
+        ["T","Tone","ton komunikacji"],
+        ["A","Audience","do kogo mówisz"]
+      ],
+      prompt:"Chcę napisać: [CEL].\n\nZanim zaczniesz, zadaj mi pytania, które pomogą Ci zbudować dla mnie najlepszy prompt w modelu DELTA:\nD – co właściwie tworzymy?\nE – jaki przykład/wzorzec stylu mam Ci pokazać?\nL – czego masz unikać?\nT – jaki ton zastosować?\nA – kto jest odbiorcą?\n\nNa końcu pokaż mi gotowy prompt zbudowany w modelu DELTA, zanim wygenerujesz finalny tekst."
+    }
+  ];
+
+  // ============== DANE — frameworki Sprzedaż ==============
+  var CARDS_SALES = [
+    {
+      id:10, tag:"10", title:"BANT", q:"Szybka kwalifikacja leada (prosty proces)",
+      when:"Stosuj przy prostszych procesach sprzedażowych — np. zapytanie z social media albo formularza kontaktowego.",
+      breakdown:[
+        ["B","Budget","czy są sygnały, że klient ma budżet"],
+        ["A","Authority","czy ta osoba może podjąć decyzję zakupową"],
+        ["N","Need","czy ma realny problem, który rozwiązujemy"],
+        ["T","Timeline","kiedy chce kupić"]
+      ],
+      prompt:"Przeanalizuj poniższą wiadomość/zapytanie od potencjalnego klienta według frameworku BANT.\n\nWiadomość: [WKLEJ TREŚĆ]\n\nOceń: (B) Budget — czy są sygnały, że klient ma budżet? (A) Authority — czy ta osoba może podjąć decyzję zakupową? (N) Need — czy ma realny problem, który rozwiązujemy? (T) Timeline — kiedy chce kupić?\n\nDla każdego punktu, którego nie da się ocenić z treści, zaproponuj jedno konkretne pytanie, które powinienem zadać w pierwszej kolejności."
+    },
+    {
+      id:11, tag:"11", title:"MEDDIC", q:"Kwalifikacja leada (sprzedaż złożona, B2B)",
+      when:"Stosuj w sprzedaży enterprise/B2B, gdzie decyzja jest wieloetapowa i bierze w niej udział kilka osób.",
+      breakdown:[
+        ["M","Metrics","jakie wymierne korzyści chce osiągnąć klient"],
+        ["E","Economic Buyer","kto ostatecznie kontroluje budżet"],
+        ["D","Decision Criteria","formalne kryteria wyboru dostawcy"],
+        ["D","Decision Process","jak wygląda proces zatwierdzania zakupu"],
+        ["I","Identify Pain","główny, bolesny problem klienta"],
+        ["C","Champion","czy mam wewnętrznego sojusznika w firmie klienta"]
+      ],
+      prompt:"Przeanalizuj poniższe notatki z rozmowy/transkrypcję według frameworku MEDDIC.\n\nNotatki: [WKLEJ TREŚĆ]\n\nOceń każdy element: Metrics (jakie wymierne korzyści chce klient), Economic Buyer (kto kontroluje budżet), Decision Criteria (formalne kryteria wyboru), Decision Process (jak wygląda zatwierdzanie zakupu), Identify Pain (główny bolesny problem), Champion (czy mam wewnętrznego sojusznika).\n\nWypisz, których elementów MEDDIC brakuje, i zaproponuj pytania, które pomogą je uzupełnić na następnej rozmowie."
+    },
+    {
+      id:12, tag:"12", title:"Value Proposition Canvas", q:"Pitch sprzedażowy / prezentacja oferty",
+      when:"Budujesz pitch dopasowany do konkretnej osoby decyzyjnej (decydent / użytkownik / doradca) — ten sam produkt, inny argument.",
+      breakdown:[
+        ["J","Customer Jobs","co klient stara się osiągnąć"],
+        ["P","Pains","co go frustruje, jakie ryzyko widzi"],
+        ["G","Gains","czego realnie pragnie"],
+        ["PR","Pain Relievers","jak nasz produkt usuwa te bóle"],
+        ["GC","Gain Creators","jak dostarczamy dodatkową wartość"]
+      ],
+      prompt:"Pomóż mi zbudować pitch sprzedażowy metodą Value Proposition Canvas.\n\nRozmówca: [OPIS / ROLA W PROCESIE DECYZYJNYM — decydent / użytkownik / doradca]\nProdukt: [PRODUKT]\n\nNajpierw wypełnij profil klienta: Customer Jobs (co stara się osiągnąć), Pains (co go frustruje), Gains (czego realnie pragnie).\nPotem zmapuj naszą ofertę: Pain Relievers (jak usuwamy bóle), Gain Creators (jak dostarczamy dodatkową wartość).\n\nNa tej podstawie napisz dwa warianty pitchu: 30-sekundowy elevator pitch i 2-minutową wersję na spotkanie."
+    },
+    {
+      id:13, tag:"13", title:"SPIN Selling", q:"Rozmowa sprzedażowa / trening pytań",
+      when:"Przygotowujesz się do rozmowy sprzedażowej albo chcesz potrenować zadawanie pytań przed realnym spotkaniem.",
+      breakdown:[
+        ["S","Situation","pytania o aktualną sytuację klienta"],
+        ["P","Problem","pytania odkrywające problem"],
+        ["I","Implication","pytania o konsekwencje problemu"],
+        ["N","Need-payoff","pytania o wartość rozwiązania"]
+      ],
+      prompt:"Wciel się w rolę potencjalnego klienta: [OPIS KLIENTA/FIRMY]. Ja będę handlowcem prowadzącym rozmowę metodą SPIN Selling.\n\nPozwól mi zadawać Ci pytania w czterech kategoriach: Situation (sytuacja), Problem, Implication (konsekwencje problemu), Need-payoff (wartość rozwiązania). Odpowiadaj realistycznie, czasem niechętnie, czasem z obiekcjami.\n\nPo rozmowie oceń moje pytania — które były zbyt ogólne, a które realnie doprowadziły mnie do samodzielnego odkrycia wartości oferty."
+    },
+    {
+      id:14, tag:"14", title:"LAER", q:"Obsługa obiekcji klienta",
+      when:"Klient zgłasza zastrzeżenie/obiekcję, a Ty nie chcesz wchodzić w spór ani odpowiadać zbyt szybko.",
+      breakdown:[
+        ["L","Listen","pozwól klientowi dokończyć, nie przerywaj"],
+        ["A","Acknowledge","potwierdź, że rozumiesz jego perspektywę"],
+        ["E","Explore","zadaj pytanie pogłębiające, dotrzyj do sedna"],
+        ["R","Respond","dopiero teraz odpowiedz na realną przyczynę"]
+      ],
+      prompt:"Klient zgłosił obiekcję: [WKLEJ TREŚĆ OBIEKCJI].\n\nPomóż mi zareagować metodą LAER: (L) jak pokazać, że słuchałem do końca, (A) jak potwierdzić, że rozumiem jego perspektywę bez automatycznego zgadzania się, (E) jakie pytanie pogłębiające zadać, żeby dotrzeć do prawdziwej przyczyny obiekcji, (R) dopiero na końcu — jaką odpowiedź/argument przedstawić.\n\nNapisz to jako gotową wiadomość/skrypt rozmowy."
+    },
+    {
+      id:15, tag:"15", title:"Sekwencja follow-up", q:"Follow-up po rozmowie / spotkaniu",
+      when:"Skończyłeś rozmowę i nie chcesz, żeby kontakt się rozmył bez systematycznego planu.",
+      breakdown:[
+        ["1","Dzień 1 — Recap","podziękowanie i podsumowanie ustaleń"],
+        ["2","Dzień 3 — Value Add","case study lub artykuł dla jego branży"],
+        ["3","Dzień 7 — Social Proof","przykład sukcesu podobnego klienta"],
+        ["4","Dzień 14 — Personal Touch","odniesienie do konkretnego wątku z rozmowy"],
+        ["5","Dzień 21 — Break-up","uprzejme zamknięcie wątku"]
+      ],
+      prompt:"Przygotuj 5-etapową sekwencję follow-up po rozmowie z klientem.\n\nKontekst rozmowy: [CO USTALILIŚCIE / TEMAT]\nKlient: [PERSONA/FIRMA]\n\nDzień 1 — Recap: podziękowanie + podsumowanie ustaleń + następny krok.\nDzień 3 — Value Add: case study lub artykuł istotny dla jego branży.\nDzień 7 — Social Proof: przykład sukcesu podobnego klienta.\nDzień 14 — Personal Touch: odniesienie do konkretnego wątku z rozmowy.\nDzień 21 — Break-up: uprzejme zamknięcie wątku, ostatnia szansa na reakcję.\n\nNapisz treść każdej wiadomości, krótko i konkretnie."
+    },
+    {
+      id:16, tag:"16", title:"BATNA / ZOPA", q:"Negocjacje cenowe",
+      when:"Idziesz na negocjacje i chcesz wejść przygotowany, a nie reagować instynktownie na próby zbicia ceny.",
+      breakdown:[
+        ["B","BATNA","najlepsza alternatywa, jeśli nie dojdzie do porozumienia"],
+        ["Z","ZOPA","strefa między Twoją ceną minimalną a maksimum klienta"],
+        ["A","Anchoring","pierwsza kwota w rozmowie ustawia ramy dla reszty"]
+      ],
+      prompt:"Pomóż mi przygotować się do negocjacji cenowych.\n\nSytuacja: [OPIS — co negocjujemy, z kim]\nMoja minimalna akceptowalna cena/warunki: [...]\nCo wiem o budżecie/oczekiwaniach klienta: [...]\n\nOkreśl moją BATNA (najlepsza alternatywa, jeśli nie dojdzie do porozumienia) i prawdopodobną ZOPA (strefę możliwego porozumienia między moją ceną minimalną a jego maksymalną).\n\nNastępnie wciel się w rolę klienta i przeprowadź ze mną trzy rundy symulowanych negocjacji, stosując techniki nacisku (np. porównanie z konkurencją). Po każdej rundzie oceń, czy nie zszedłem poniżej swojego minimum i czy wymieniałem ustępstwa na wartość, a nie ustępowałem za darmo."
+    }
+  ];
+
+  var TIP = "jeśli pierwsza odpowiedź jest zbyt ogólna, dopisz na końcu promptu: „Zanim odpowiesz, zadaj mi pytania, które pomogą Ci to zrobić lepiej.” To wymusza dopytanie, zamiast zgadywania.";
+
+  // ============== STATE + HELPERS ==============
+  var activeMode = 'content';
+
+  function activeCards(){
+    return activeMode === 'sales' ? CARDS_SALES : CARDS_CONTENT;
+  }
+
+  function getCardById(id){
+    var all = CARDS_CONTENT.concat(CARDS_SALES);
+    for (var i = 0; i < all.length; i++){
+      if (all[i].id === id) return all[i];
+    }
+    return null;
+  }
+
+  // ============== RENDER ==============
+  var grid = document.getElementById('cardGrid');
+  var screenGrid = document.getElementById('screen-grid');
+  var screenResult = document.getElementById('screen-result');
+  var backBtn = document.getElementById('backBtn');
+
+  function renderGrid(){
+    grid.innerHTML = '';
+    activeCards().forEach(function(c){
+      var btn = document.createElement('button');
+      btn.className = 'card';
+      btn.setAttribute('aria-label', c.title + ' — ' + c.q);
+      btn.innerHTML =
+        '<div class="card-tag mono">' + c.tag + '</div>' +
+        '<div class="card-title">' + c.title + '</div>' +
+        '<div class="card-q">' + c.q + '</div>';
+      btn.addEventListener('click', function(){ showResult(c.id); });
+      grid.appendChild(btn);
+    });
+  }
+
+  function setMode(mode){
+    if (mode !== 'content' && mode !== 'sales') return;
+    activeMode = mode;
+    var btns = document.querySelectorAll('.mode-btn');
+    btns.forEach(function(b){
+      var on = b.getAttribute('data-mode') === mode;
+      b.setAttribute('data-active', on ? 'true' : 'false');
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    screenResult.hidden = true;
+    screenGrid.hidden = false;
+    renderGrid();
+    screenGrid.scrollIntoView({behavior:'smooth', block:'start'});
+  }
+
+  document.querySelectorAll('.mode-btn').forEach(function(b){
+    b.addEventListener('click', function(){
+      setMode(b.getAttribute('data-mode'));
+    });
+  });
+
+  renderGrid();
+
+  function showResult(id){
+    var c = getCardById(id);
+    if (!c) return;
+    document.getElementById('resTag').textContent = c.tag;
+    document.getElementById('resTitle').textContent = c.title;
+    document.getElementById('resWhen').textContent = c.when;
+
+    var bd = document.getElementById('resBreakdown');
+    bd.innerHTML = '';
+    c.breakdown.forEach(function(row){
+      var div = document.createElement('div');
+      div.className = 'b-row';
+      div.innerHTML = '<span class="b-letter mono">' + row[0] + '</span>' +
+        '<span class="b-text"><strong>' + row[1] + '</strong> — ' + row[2] + '</span>';
+      bd.appendChild(div);
+    });
+
+    document.getElementById('resPrompt').textContent = c.prompt;
+    document.getElementById('tipText').textContent = TIP;
+
+    var copyBtn = document.getElementById('copyBtn');
+    copyBtn.textContent = 'Kopiuj prompt';
+    copyBtn.removeAttribute('data-copied');
+    copyBtn.onclick = function(){ copyPrompt(c.prompt, copyBtn); };
+
+    screenGrid.hidden = true;
+    screenResult.hidden = false;
+    screenResult.scrollIntoView({behavior:'smooth', block:'start'});
+    backBtn.focus();
+  }
+
+  backBtn.addEventListener('click', function(){
+    screenResult.hidden = true;
+    screenGrid.hidden = false;
+    screenGrid.scrollIntoView({behavior:'smooth', block:'start'});
+  });
+
+  function copyPrompt(text, btn){
+    function done(ok){
+      btn.textContent = ok ? 'Skopiowano ✓' : 'Nie udało się — zaznacz ręcznie';
+      btn.setAttribute('data-copied', ok ? 'true' : 'false');
+      setTimeout(function(){
+        btn.textContent = 'Kopiuj prompt';
+        btn.removeAttribute('data-copied');
+      }, 1700);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){ done(true); }).catch(function(){ fallback(); });
+    } else {
+      fallback();
+    }
+    function fallback(){
+      try{
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        done(true);
+      }catch(e){ done(false); }
+    }
+  }
+
+})();
+</script>
+</body>
+</html>
